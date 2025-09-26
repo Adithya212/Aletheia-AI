@@ -198,21 +198,21 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
         },
         'auth-service': {
             Datadog: [
-                { type: 'Metric', level: 'WARN', message: 'JVM GC pause duration is high (p95 > 1.2s).', icon: Clock, color: 'text-yellow-500'},
+                { type: 'Metric', level: 'WARN', message: 'JVM GC pause duration is high (p95 > 1.2s).`, icon: Clock, color: 'text-yellow-500'},
                 { type: 'Metric', level: 'ERROR', message: 'JVM Heap usage has been > 85% for 10 minutes.', icon: MemoryStick, color: 'text-red-500'},
                 { type: 'Metric', level: 'ERROR', message: 'High rate of 500 errors on /login endpoint.', icon: ServerCrash, color: 'text-red-500'},
                 { type: 'Metric', level: 'CRITICAL', message: 'Auth-service pods are restarting due to OOMKilled.', icon: ServerCrash, color: 'text-red-600'},
             ],
             Splunk: [
                 { type: 'Log', level: 'WARN', message: 'High number of invalid login attempts from IP 1.2.3.4', icon: Shield, color: 'text-yellow-500'},
-                { type: 'Log', level: 'WARN', message: 'JWT signing key is nearing expiration (24 hours).', icon: Shield, color: 'text-yellow-500'},
+                { type: 'Log', level: 'WARN', message: 'JWT signing key is nearing expiration (24 hours).`, icon: Shield, color: 'text-yellow-500'},
                 { type: 'Log', level: 'ERROR', message: '`OutOfMemoryError: Java heap space` detected in pod auth-service-123.', icon: ServerCrash, color: 'text-red-500'},
                 { type: 'Log', level: 'ERROR', message: 'Failed to connect to Redis cache for session storage.', icon: Database, color: 'text-red-500'},
             ]
         },
         'database-cluster': {
              Datadog: [
-                { type: 'Metric', level: 'WARN', message: 'Disk I/O wait time is above 60% on replica `db-replica-2`.', icon: Cpu, color: 'text-yellow-500' },
+                { type: 'Metric', level: 'WARN', message: 'Disk I/O wait time is above 60% on replica `db-replica-2`.`, icon: Cpu, color: 'text-yellow-500' },
                 { type: 'Metric', level: 'ERROR', message: 'Slow query detected: SELECT * from `user_events`... running for 98s.', icon: Database, color: 'text-red-500' },
                 { type: 'Metric', level: 'CRITICAL', message: 'Active connections are at 99.1% of the configured limit.', icon: GitMerge, color: 'text-red-600' },
                 { type: 'Metric', level: 'CRITICAL', message: 'Replication lag between primary and replica `db-replica-2` is over 5 minutes.', icon: Clock, color: 'text-red-600' },
@@ -220,7 +220,7 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
              Splunk: [
                 { type: 'Log', level: 'WARN', message: 'Long running transaction detected on `user_profiles` table.', icon: Clock, color: 'text-yellow-500'},
                 { type: 'Log', level: 'ERROR', message: 'DEADLOCK DETECTED. Transaction has been rolled back.', icon: AlertCircle, color: 'text-red-500'},
-                { type: 'Log', level: 'ERROR', message: 'Max connection limit reached for user `app_user`.', icon: LogIn, color: 'text-red-500'},
+                { type: 'Log', level: 'ERROR', message: 'Max connection limit reached for user `app_user`.`, icon: LogIn, color: 'text-red-500'},
                 { type: 'Log', level: 'CRITICAL', message: 'Database primary `pg-master-1` is not responding to health checks.', icon: ServerCrash, color: 'text-red-600'},
              ]
         },
@@ -266,132 +266,125 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        
-        <div className="lg:col-span-3 space-y-6">
-            <Card className="shadow-sm border-blue-200 dark:border-blue-900/60 bg-blue-50/20 dark:bg-blue-900/10">
-                <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2 text-blue-900 dark:text-blue-200">
-                        <ShieldCheck className="h-5 w-5"/>
-                        SmartOps AI Diagnosis
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div>
-                        <h4 className="font-semibold text-sm">Root Cause Hypothesis</h4>
-                        <p className="text-muted-foreground mt-1">{incident.initial_hypothesis || "Awaiting AI correlation..."}</p>
-                    </div>
-                    
-                    {incident.confidence_score !== null && (
-                    <div>
-                        <div className="flex justify-between items-center">
-                            <h4 className="font-semibold text-sm">Confidence Score</h4>
-                            <span className="font-bold text-blue-800 dark:text-blue-300">{(incident.confidence_score * 100).toFixed(0)}%</span>
-                        </div>
-                        <Progress value={incident.confidence_score * 100} className="w-full h-2 mt-2" />
-                    </div>
-                    )}
+      <Card className="shadow-sm border-blue-200 dark:border-blue-900/60 bg-blue-50/20 dark:bg-blue-900/10">
+          <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2 text-blue-900 dark:text-blue-200">
+                  <ShieldCheck className="h-5 w-5"/>
+                  SmartOps AI Diagnosis
+              </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+              <div>
+                  <h4 className="font-semibold text-sm">Root Cause Hypothesis</h4>
+                  <p className="text-muted-foreground mt-1">{incident.initial_hypothesis || "Awaiting AI correlation..."}</p>
+              </div>
+              
+              {incident.confidence_score !== null && (
+              <div>
+                  <div className="flex justify-between items-center">
+                      <h4 className="font-semibold text-sm">Confidence Score</h4>
+                      <span className="font-bold text-blue-800 dark:text-blue-300">{(incident.confidence_score * 100).toFixed(0)}%</span>
+                  </div>
+                  <Progress value={incident.confidence_score * 100} className="w-full h-2 mt-2" />
+              </div>
+              )}
 
-                    {incident.suggested_fix && (
-                        <div>
-                            <h4 className="font-semibold text-sm">Suggested Fix</h4>
-                            <p className="text-sm text-muted-foreground font-mono bg-blue-100/50 dark:bg-blue-900/30 p-2 rounded-md mt-1">{incident.suggested_fix}</p>
-                        </div>
-                    )}
+              {incident.suggested_fix && (
+                  <div>
+                      <h4 className="font-semibold text-sm">Suggested Fix</h4>
+                      <p className="text-sm text-muted-foreground font-mono bg-blue-100/50 dark:bg-blue-900/30 p-2 rounded-md mt-1">{incident.suggested_fix}</p>
+                  </div>
+              )}
 
-                    <ActionButtons 
-                        incident={incident}
-                        isPending={activeIncidentId === incident.incident_id}
-                    />
+              <ActionButtons 
+                  incident={incident}
+                  isPending={activeIncidentId === incident.incident_id}
+              />
 
-                    {incident.resolution_history_link && (
-                        <Button variant="link" asChild className="p-0 h-auto text-sm">
-                            <a href={incident.resolution_history_link} target="_blank">
-                                <Link className="mr-2 h-4 w-4" />
-                                View Past Resolution History
-                            </a>
-                        </Button>
-                    )}
-                </CardContent>
-            </Card>
-            
-            {showCorrelation && (
-                <Card>
-                    <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
-                    <AccordionItem value="item-1">
-                        <AccordionTrigger className="px-6">
-                            <div className="flex items-center gap-2">
-                                <GitMerge className="h-4 w-4"/>
-                                <span className="font-semibold text-base">Alert Correlation ({source})</span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent className="px-6 space-y-4">
-                            <p className="text-sm text-muted-foreground italic">
-                               AI Narrative: &quot;{narrative}&quot;
-                            </p>
-                            <div className="space-y-3 font-mono text-xs bg-slate-100 dark:bg-slate-900 p-4 rounded-md">
-                                <TooltipProvider>
-                                    {correlatedAlerts.map(alert => (
-                                    <Tooltip key={alert.message}>
-                                        <TooltipTrigger asChild>
-                                            <div className="flex items-start gap-3 cursor-default">
-                                                <span className='text-muted-foreground w-20 shrink-0'>{alert.timestamp}</span>
-                                                <alert.icon className={`h-4 w-4 shrink-0 mt-0.5 ${alert.color}`} />
-                                                <span className={`font-semibold w-16 shrink-0 ${alert.color}`}>{alert.level}</span>
-                                                <span className="text-muted-foreground">{alert.message}</span>
-                                            </div>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{alert.source}: {alert.type}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                    ))}
-                                </TooltipProvider>
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                    </Accordion>
-                </Card>
-            )}
-        </div>
+              {incident.resolution_history_link && (
+                  <Button variant="link" asChild className="p-0 h-auto text-sm">
+                      <a href={incident.resolution_history_link} target="_blank">
+                          <Link className="mr-2 h-4 w-4" />
+                          View Past Resolution History
+                      </a>
+                  </Button>
+              )}
+          </CardContent>
+      </Card>
 
-        <div className="lg:col-span-2 space-y-4">
-          <Card className="shadow-sm">
-            <CardHeader className="pb-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    ServiceNow Record
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="text-sm space-y-2">
-                <div>
-                    <p className="font-semibold">Priority</p>
-                    <p className="text-muted-foreground">{getPriorityText(incident.priority)}</p>
+      <Card>
+        <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
+            <AccordionItem value="item-1">
+            <AccordionTrigger className="px-6">
+                <div className="flex items-center gap-2">
+                    <FileWarning className="h-4 w-4"/>
+                    <span className="font-semibold text-base">Anomaly Data</span>
                 </div>
-                <div>
-                    <p className="font-semibold">Description</p>
-                    <p className="text-muted-foreground">{incident.description}</p>
-                </div>
-            </CardContent>
-          </Card>
-          
+            </AccordionTrigger>
+            <AccordionContent className="px-6">
+                    <p className="text-xs font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded-md">{incident.anomaly_sources}</p>
+            </AccordionContent>
+            </AccordionItem>
+        </Accordion>
+      </Card>
+      
+      {showCorrelation && (
           <Card>
-            <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
-               <AccordionItem value="item-1">
-                <AccordionTrigger className="px-6">
-                    <div className="flex items-center gap-2">
-                        <FileWarning className="h-4 w-4"/>
-                        <span className="font-semibold text-base">Anomaly Data</span>
-                    </div>
-                </AccordionTrigger>
-                <AccordionContent className="px-6">
-                     <p className="text-xs font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded-md">{incident.anomaly_sources}</p>
-                </AccordionContent>
+              <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
+              <AccordionItem value="item-1">
+                  <AccordionTrigger className="px-6">
+                      <div className="flex items-center gap-2">
+                          <GitMerge className="h-4 w-4"/>
+                          <span className="font-semibold text-base">Alert Correlation ({source})</span>
+                      </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6 space-y-4">
+                      <p className="text-sm text-muted-foreground italic">
+                        AI Narrative: &quot;{narrative}&quot;
+                      </p>
+                      <div className="space-y-3 font-mono text-xs bg-slate-100 dark:bg-slate-900 p-4 rounded-md">
+                          <TooltipProvider>
+                              {correlatedAlerts.map(alert => (
+                              <Tooltip key={alert.message}>
+                                  <TooltipTrigger asChild>
+                                      <div className="flex items-start gap-3 cursor-default">
+                                          <span className='text-muted-foreground w-20 shrink-0'>{alert.timestamp}</span>
+                                          <alert.icon className={`h-4 w-4 shrink-0 mt-0.5 ${alert.color}`} />
+                                          <span className={`font-semibold w-16 shrink-0 ${alert.color}`}>{alert.level}</span>
+                                          <span className="text-muted-foreground">{alert.message}</span>
+                                      </div>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                      <p>{alert.source}: {alert.type}</p>
+                                  </TooltipContent>
+                              </Tooltip>
+                              ))}
+                          </TooltipProvider>
+                      </div>
+                  </AccordionContent>
               </AccordionItem>
-            </Accordion>
+              </Accordion>
           </Card>
-        </div>
-      </div>
+      )}
+
+      <Card className="shadow-sm">
+        <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                ServiceNow Record
+            </CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm space-y-2">
+            <div>
+                <p className="font-semibold">Priority</p>
+                <p className="text-muted-foreground">{getPriorityText(incident.priority)}</p>
+            </div>
+            <div>
+                <p className="font-semibold">Description</p>
+                <p className="text-muted-foreground">{incident.description}</p>
+            </div>
+        </CardContent>
+      </Card>
 
       {incident.action_history && incident.action_history.length > 0 && (
           <Card>
