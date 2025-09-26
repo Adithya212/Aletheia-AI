@@ -1,13 +1,13 @@
 
 "use client";
 
-import React, { useState, useTransition, useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import type { Incident } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -169,55 +169,98 @@ function ActionButtons({
 
 type MockAlert = {
     source: 'Splunk' | 'Datadog';
-    type: string;
-    severity: 'Critical' | 'High' | 'Warning' | 'Medium';
+    type: 'Log' | 'Metric';
+    level: 'INFO' | 'WARN' | 'ERROR' | 'CRITICAL';
     timestamp: string;
-    details: string;
+    message: string;
     icon: LucideIcon;
     color: string;
 }
 
-function generateMockAlerts(incident: Incident): MockAlert[] {
-    const { service, description } = incident;
-
+function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', alerts: MockAlert[], narrative: string} {
+    const service = incident.service as keyof typeof alertTemplates;
+    const source: 'Splunk' | 'Datadog' = Math.random() > 0.5 ? 'Splunk' : 'Datadog';
+    
     const alertTemplates = {
-        'payments-api': [
-            { source: 'Datadog', type: 'API Latency', severity: 'Warning', details: 'p99 Latency for /v1/charge is over 800ms.', icon: Clock, color: 'text-orange-500' },
-            { source: 'Splunk', type: 'Log Pattern', severity: 'High', details: 'High rate of "Failed to acquire lock on payment_processor_x" logs.', icon: AlertCircle, color: 'text-red-500' },
-            { source: 'Datadog', type: 'CPU Utilization', severity: 'Critical', details: 'Host `payments-api-prod-3` CPU is at 98.2% saturation.', icon: Cpu, color: 'text-red-600' },
-        ],
-        'auth-service': [
-            { source: 'Datadog', type: 'GC Pauses', severity: 'Warning', details: 'JVM garbage collection pause times are exceeding 1s.', icon: Clock, color: 'text-orange-500' },
-            { source: 'Datadog', type: 'Memory Usage', severity: 'High', details: 'JVM heap usage has been over 85% for 15 minutes.', icon: MemoryStick, color: 'text-red-500' },
-            { source: 'Splunk', type: 'Log Error', severity: 'Critical', details: 'Fatal "OutOfMemoryError: Java heap space" detected.', icon: ServerCrash, color: 'text-red-600' },
-        ],
-        'database-cluster': [
-            { source: 'Datadog', type: 'Disk IO', severity: 'Warning', details: 'Disk I/O wait time is above 60% on replica `db-replica-2`.', icon: Cpu, color: 'text-yellow-500' },
-            { source: 'Splunk', type: 'DB Query Warning', severity: 'High', details: 'Slow query detected: SELECT * from `user_events`... running for 98s.', icon: Database, color: 'text-red-500' },
-            { source: 'Datadog', type: 'DB Connections', severity: 'Critical', details: 'Active connections are at 99.1% of the configured limit.', icon: GitMerge, color: 'text-red-600' },
-        ],
-        'frontend-app': [
-            { source: 'Datadog', type: 'Page Load Time', severity: 'Warning', details: 'p95 page load time for `/checkout` is over 3.5s.', icon: Clock, color: 'text-orange-500' },
-            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'High rate of "upstream connect error or disconnect/reset" to `payments-api`', icon: AlertCircle, color: 'text-red-500' },
-            { source: 'Datadog', type: '5xx Error Rate', severity: 'Critical', details: 'HTTP 503 error rate from ELB is over 10%.', icon: ServerCrash, color: 'text-red-600' },
-        ]
+        'payments-api': {
+            Datadog: [
+                { type: 'Metric', level: 'WARN', message: `p99 latency for 'charge.create' is at 789ms.`, icon: Clock, color: 'text-yellow-500'},
+                { type: 'Metric', level: 'WARN', message: `CPU utilization for pod ${service}-78f... is at 85.1%.`, icon: Cpu, color: 'text-yellow-500'},
+                { type: 'Metric', level: 'ERROR', message: `p99 latency for 'charge.create' has breached SLO at 1120ms.`, icon: Clock, color: 'text-red-500'},
+                { type: 'Metric', level: 'CRITICAL', message: `CPU utilization for pod ${service}-78f... is CRITICAL at 98.6%.`, icon: Cpu, color: 'text-red-600'},
+            ],
+            Splunk: [
+                 { type: 'Log', level: 'INFO', message: `[payments-api-78f...] New deployment version v1.2.3 rollout complete.`, icon: Server, color: 'text-blue-500'},
+                 { type: 'Log', level: 'WARN', message: `[payments-api-78f...] Timeout acquiring lock for payment_processor_stripe. Retrying...`, icon: AlertCircle, color: 'text-yellow-500'},
+                 { type: 'Log', level: 'ERROR', message: `[payments-api-78f...] Failed to acquire lock for payment_processor_stripe after 3 retries.`, icon: AlertCircle, color: 'text-red-500'},
+                 { type: 'Log', level: 'ERROR', message: `[payments-api-78f...] Service thread contention detected. 15 threads blocked.`, icon: AlertCircle, color: 'text-red-600'},
+            ]
+        },
+        'auth-service': {
+            Datadog: [
+                { type: 'Metric', level: 'WARN', message: 'JVM GC pause duration is high (p95 > 1.2s).', icon: Clock, color: 'text-yellow-500'},
+                { type: 'Metric', level: 'ERROR', message: 'JVM Heap usage has been > 85% for 10 minutes.', icon: MemoryStick, color: 'text-red-500'},
+                { type: 'Metric', level: 'ERROR', message: 'High rate of 500 errors on /login endpoint.', icon: ServerCrash, color: 'text-red-500'},
+                { type: 'Metric', level: 'CRITICAL', message: 'Auth-service pods are restarting due to OOMKilled.', icon: ServerCrash, color: 'text-red-600'},
+            ],
+            Splunk: [
+                { type: 'Log', level: 'WARN', message: 'High number of invalid login attempts from IP 1.2.3.4', icon: Shield, color: 'text-yellow-500'},
+                { type: 'Log', level: 'WARN', message: 'JWT signing key is nearing expiration (24 hours).', icon: Shield, color: 'text-yellow-500'},
+                { type: 'Log', level: 'ERROR', message: '`OutOfMemoryError: Java heap space` detected in pod auth-service-123.', icon: ServerCrash, color: 'text-red-500'},
+                { type: 'Log', level: 'ERROR', message: 'Failed to connect to Redis cache for session storage.', icon: Database, color: 'text-red-500'},
+            ]
+        },
+        'database-cluster': {
+             Datadog: [
+                { type: 'Metric', level: 'WARN', message: 'Disk I/O wait time is above 60% on replica `db-replica-2`.', icon: Cpu, color: 'text-yellow-500' },
+                { type: 'Metric', level: 'ERROR', message: 'Slow query detected: SELECT * from `user_events`... running for 98s.', icon: Database, color: 'text-red-500' },
+                { type: 'Metric', level: 'CRITICAL', message: 'Active connections are at 99.1% of the configured limit.', icon: GitMerge, color: 'text-red-600' },
+                { type: 'Metric', level: 'CRITICAL', message: 'Replication lag between primary and replica `db-replica-2` is over 5 minutes.', icon: Clock, color: 'text-red-600' },
+             ],
+             Splunk: [
+                { type: 'Log', level: 'WARN', message: 'Long running transaction detected on `user_profiles` table.', icon: Clock, color: 'text-yellow-500'},
+                { type: 'Log', level: 'ERROR', message: 'DEADLOCK DETECTED. Transaction has been rolled back.', icon: AlertCircle, color: 'text-red-500'},
+                { type: 'Log', level: 'ERROR', message: 'Max connection limit reached for user `app_user`.', icon: LogIn, color: 'text-red-500'},
+                { type: 'Log', level: 'CRITICAL', message: 'Database primary `pg-master-1` is not responding to health checks.', icon: ServerCrash, color: 'text-red-600'},
+             ]
+        },
+        'frontend-app': {
+             Datadog: [
+                { type: 'Metric', level: 'WARN', message: 'p95 page load time for `/checkout` is over 3.5s.', icon: Clock, color: 'text-orange-500' },
+                { type: 'Metric', level: 'ERROR', message: 'High rate of "upstream connect error or disconnect/reset" to `payments-api`', icon: AlertCircle, color: 'text-red-500' },
+                { type: 'Metric', level: 'CRITICAL', message: 'HTTP 503 error rate from ELB is over 10%.', icon: ServerCrash, color: 'text-red-600' },
+                { type: 'Metric', level: 'CRITICAL', message: 'CDN is reporting high cache miss ratio for static assets.', icon: Server, color: 'text-red-500' },
+             ],
+             Splunk: [
+                { type: 'Log', level: 'WARN', message: 'Multiple 404s for /assets/main.css', icon: FileWarning, color: 'text-yellow-500'},
+                { type: 'Log', level: 'ERROR', message: 'Upstream service `payments-api` returned 503 to `frontend-app`', icon: AlertCircle, color: 'text-red-500'},
+                { type: 'Log', level: 'ERROR', message: '`TypeError: Cannot read properties of undefined (reading "map")` in component CheckoutFlow.js', icon: FileWarning, color: 'text-red-500'},
+                { type: 'Log', level: 'ERROR', message: 'Hydration failed because the initial UI does not match what was rendered on the server.', icon: ServerCrash, color: 'text-red-600'},
+             ]
+        }
     };
 
-    const templates = (alertTemplates[service as keyof typeof alertTemplates] || alertTemplates['frontend-app']);
+    const templates = (alertTemplates[service] || alertTemplates['frontend-app'])[source];
+    const alertCount = templates.length;
+    const narrative = `AI has correlated ${alertCount} events from ${source}. The timeline shows initial warnings for ${service} (e.g., high latency or minor errors), which escalated to critical alerts indicating resource exhaustion or service failure. This pattern strongly suggests an internal service fault.`
 
-    return templates.map((template, index) => ({
-        ...template,
-        timestamp: `${2 + index * 2}m ${15 + Math.floor(Math.random() * 30)}s ago`,
-    })).sort((a,b) => b.timestamp.localeCompare(a.timestamp));
+    return {
+        source,
+        narrative,
+        alerts: templates.map((template, index) => ({
+            ...template,
+            source: source,
+            timestamp: `${2 + (alertCount - index -1) * 2}m ${15 + Math.floor(Math.random() * 30)}s ago`,
+        })).sort((a,b) => b.timestamp.localeCompare(a.timestamp))
+    }
 }
 
 export function IncidentDetails({ incident: initialIncident }: { incident: Incident }) {
   const { incidents, activeIncidentId } = useIncidents();
-  const [isPending] = useTransition();
 
   const incident = incidents.find(i => i.incident_id === initialIncident.incident_id) || initialIncident;
   
-  const correlatedAlerts = useMemo(() => generateMockAlerts(incident), [incident]);
+  const { source, alerts: correlatedAlerts, narrative } = useMemo(() => generateMockAlerts(incident), [incident]);
   
   return (
     <div className="space-y-6">
@@ -256,7 +299,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
 
                     <ActionButtons 
                         incident={incident}
-                        isPending={isPending && activeIncidentId === incident.incident_id}
+                        isPending={activeIncidentId === incident.incident_id}
                     />
 
                     {incident.resolution_history_link && (
@@ -276,27 +319,27 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                     <AccordionTrigger className="px-6">
                         <div className="flex items-center gap-2">
                             <GitMerge className="h-4 w-4"/>
-                            <span className="font-semibold text-base">Alert Correlation</span>
+                            <span className="font-semibold text-base">Alert Correlation ({source})</span>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent className="px-6 space-y-4">
                         <p className="text-sm text-muted-foreground italic">
-                            AI Narrative: &quot;These {correlatedAlerts.length} alerts from various sources occurred within minutes, all pointing to resource exhaustion on the `{incident.service}` service.&quot;
+                           AI Narrative: &quot;{narrative}&quot;
                         </p>
-                        <div className="space-y-3">
+                        <div className="space-y-3 font-mono text-xs bg-slate-100 dark:bg-slate-900 p-4 rounded-md">
                             <TooltipProvider>
                                 {correlatedAlerts.map(alert => (
-                                <Tooltip key={alert.details}>
+                                <Tooltip key={alert.message}>
                                     <TooltipTrigger asChild>
-                                        <div className="flex items-center gap-3 text-sm cursor-default">
-                                            <alert.icon className={`h-4 w-4 shrink-0 ${alert.color}`} />
-                                            <span className='font-mono text-xs text-muted-foreground w-20'>{alert.timestamp}</span>
-                                            <span className="font-medium">{alert.source}:</span>
-                                            <span className="text-muted-foreground truncate">{alert.type} - {alert.severity}</span>
+                                        <div className="flex items-start gap-3 cursor-default">
+                                            <span className='text-muted-foreground w-20 shrink-0'>{alert.timestamp}</span>
+                                            <alert.icon className={`h-4 w-4 shrink-0 mt-0.5 ${alert.color}`} />
+                                            <span className={`font-semibold w-16 shrink-0 ${alert.color}`}>{alert.level}</span>
+                                            <span className="text-muted-foreground">{alert.message}</span>
                                         </div>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>{alert.details}</p>
+                                        <p>{alert.source}: {alert.type}</p>
                                     </TooltipContent>
                                 </Tooltip>
                                 ))}
@@ -374,3 +417,5 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     </div>
   );
 }
+
+    
