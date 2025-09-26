@@ -49,7 +49,7 @@ export const historicalIncidents: Omit<Incident, 'confidence_score'>[] = [
 
 export const initialIncidents: Incident[] = [
   {
-    incident_id: `INC${Math.floor(1000000 + Math.random() * 9000000)}`,
+    incident_id: 'INC_RANDOM_PLACEHOLDER',
     service: 'payments-api',
     anomaly_sources: 'Datadog: { "metric": "CPU_Usage", "value": 92.5, "service": "payments-api" } Splunk: { "log_level": "ERROR", "message": "Failed to acquire lock on service thread", "service": "payments-api" }',
     initial_hypothesis: null,

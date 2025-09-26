@@ -28,7 +28,7 @@ import {
   runCorrelation,
   escalateForManualInvestigation,
 } from "@/lib/actions";
-import { initialIncidents } from "@/lib/data";
+import { initialIncidents as serverInitialIncidents } from "@/lib/data";
 import type { Incident, ResolutionStatus } from "@/lib/types";
 import {
   Loader2,
@@ -111,13 +111,23 @@ function ActionButtons({
 }
 
 export function IncidentTable() {
-  const [incidents, setIncidents] = useState<Incident[]>(initialIncidents);
+  const [incidents, setIncidents] = useState<Incident[]>(serverInitialIncidents);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   
   const [activeIncidentId, setActiveIncidentId] = useState<string | null>(null);
 
   useEffect(() => {
+    // Generate the first incident on the client to avoid hydration mismatch
+    setIncidents(prevIncidents => {
+      const newIncidents = [...prevIncidents];
+      const randomIncident = newIncidents.find(inc => inc.incident_id === 'INC_RANDOM_PLACEHOLDER');
+      if (randomIncident) {
+        randomIncident.incident_id = `INC${Math.floor(1000000 + Math.random() * 9000000)}`;
+      }
+      return newIncidents;
+    });
+
     const interval = setInterval(() => {
       const newIncident: Incident = {
         incident_id: `INC${Math.floor(1000000 + Math.random() * 9000000)}`,
