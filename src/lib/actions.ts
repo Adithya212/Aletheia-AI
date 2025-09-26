@@ -126,7 +126,7 @@ export async function runCorrelation(incident: Incident): Promise<{
 
 
     return {
-      initial_hypothesis: `Based on similar historical incidents, the likely root cause is related to: ${result.suggestedRootCause}.`,
+      initial_hypothesis: result.reasoning,
       suggested_fix: result.suggestedRootCause,
       confidence_score: result.confidenceScore,
       resolution_history_link: matchedIncident ? `/incident/${matchedIncident.incident_id}` : '#',

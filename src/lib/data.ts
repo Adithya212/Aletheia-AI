@@ -5,7 +5,7 @@ export const historicalIncidents: Omit<Incident, 'confidence_score' | 'resolutio
   {
     incident_id: 'INC001001',
     service: 'payments-api',
-    description: 'Service thread contention due to resource exhaustion.',
+    description: 'High CPU utilization and thread contention detected.',
     priority: 1,
     anomaly_sources:
       'High CPU utilization detected. Metric: CPU_Usage, Value: 95.8. Log errors show "Failed to acquire lock on service thread".',
@@ -18,20 +18,20 @@ export const historicalIncidents: Omit<Incident, 'confidence_score' | 'resolutio
   {
     incident_id: 'INC001002',
     service: 'auth-service',
-    description: 'Memory leak in the authentication service.',
+    description: 'High memory usage and OOM errors in auth pods.',
     priority: 2,
     anomaly_sources:
       'High memory usage. Metric: Memory_Usage, Value: 89.2. Error logs indicate "OutOfMemoryError: Java heap space".',
     initial_hypothesis: 'Memory leak in the authentication service.',
-    suggested_fix: 'Increase heap size for auth-service and profile for leaks.',
-    human_approved_fix: 'Increase heap size for auth-service and profile for leaks.',
+    suggested_fix: 'Increase heap size for auth-service.',
+    human_approved_fix: 'Increase heap size for auth-service.',
     automation_status: 'Resolution Applied',
     timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     incident_id: 'INC001003',
     service: 'database-cluster',
-    description: 'Database deadlock caused by long-running transactions.',
+    description: 'High database latency and deadlock alerts.',
     priority: 1,
     anomaly_sources:
       'Database latency is high. Metric: DB_Query_Latency, Value: 2500ms. Logs show "deadlock detected".',
@@ -44,7 +44,7 @@ export const historicalIncidents: Omit<Incident, 'confidence_score' | 'resolutio
   {
     incident_id: 'INC001004',
     service: 'frontend-app',
-    description: 'Upstream service (e.g., payments-api) is unavailable or crashing.',
+    description: 'High rate of 5xx errors, upstream service unavailable.',
     priority: 3,
     anomaly_sources:
       'High rate of 5xx errors. Metric: HTTP_5xx_Rate, Value: 15%. Logs show "upstream connect error or disconnect/reset before headers".',

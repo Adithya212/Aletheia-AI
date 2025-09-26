@@ -28,6 +28,9 @@ const SuggestRootCauseOutputSchema = z.object({
     .describe(
       'The confidence score (0-1) for the suggested root cause.  Higher is better.'
     ),
+  reasoning: z
+    .string()
+    .describe('A brief explanation of how the root cause was determined.')
 });
 export type SuggestRootCauseOutput = z.infer<typeof SuggestRootCauseOutputSchema>;
 
@@ -45,17 +48,24 @@ const prompt = ai.definePrompt({
 
 You are given the text of a new incident, and a list of historical incidents.
 
-Find the historical incident that is most similar to the new incident, and suggest its root cause as the root cause of the new incident.
+Your task is to:
+1. Find the historical incident that is most similar to the new incident.
+2. Use the 'human_approved_fix' from the most similar historical incident as the 'suggestedRootCause' for the new incident.
+3. Generate a 'confidenceScore' (0-1) indicating how confident you are in this suggestion. Base this on the similarity of the descriptions.
+4. Construct a 'reasoning' statement based on the analysis. Use one of the following templates, filling in the placeholders with real data from the new and historical incidents.
+
+Templates for reasoning:
+- "Based on a similar incident on {service_name} that occurred recently, the likely root cause is {error_type}."
+- "Alert patterns indicating {error_type} were detected in {service_name}, consistent with issues observed in a past incident."
+- "There is high confidence ({confidence}%) that the incident was caused by {error_type} within the {service_name} module, referencing a past event."
 
 New incident:
 {{incidentText}}
 
-Historical incidents:
+Historical incidents (format is "Incident ID, Service, Description, Approved Fix"):
 {{#each historicalIncidentTexts}}
 - {{{this}}}
 {{/each}}
-
-Return the suggested root cause and a confidence score (0-1) indicating how confident you are in the suggestion.
 `,
 });
 
