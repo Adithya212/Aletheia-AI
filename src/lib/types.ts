@@ -1,21 +1,31 @@
-export type ResolutionStatus =
-  | "New"
+export type AutomationStatus =
   | "Pending Correlation"
   | "Correlating"
-  | "Pending Approval"
-  | "Executing Fix"
-  | "Resolved"
+  | "Awaiting Approval"
+  | "Approval Granted"
+  | "Runbook Executing"
+  | "Resolution Applied"
   | "Manual Investigation"
-  | "Execution Failed";
+  | "Runbook Failed";
+
+export type ActionHistoryItem = {
+  action: string;
+  timestamp: string;
+  details: string;
+};
 
 export type Incident = {
-  incident_id: string; // From ServiceNow or generated
+  incident_id: string; // From ServiceNow
   service: string;
+  description: string; // Short description from ServiceNow
+  priority: number; // 1 (Critical) to 4 (Low)
   anomaly_sources: string; // Combined text from Datadog/Splunk
   initial_hypothesis: string | null;
   suggested_fix: string | null;
   confidence_score: number | null;
   human_approved_fix: string | null;
-  resolution_status: ResolutionStatus;
+  automation_status: AutomationStatus;
   timestamp: string; // ISO string
+  resolution_history_link: string | null;
+  action_history: ActionHistoryItem[] | null;
 };

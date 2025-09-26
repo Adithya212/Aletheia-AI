@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { ResolutionStatus } from "@/lib/types";
+import type { AutomationStatus } from "@/lib/types";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -12,13 +12,9 @@ import {
 } from "lucide-react";
 
 const statusConfig: Record<
-  ResolutionStatus,
+  AutomationStatus,
   { icon: React.ReactNode; className: string }
 > = {
-  New: {
-    icon: <CircleDashed />,
-    className: "bg-muted text-muted-foreground",
-  },
   "Pending Correlation": {
     icon: <FileSearch />,
     className: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
@@ -27,15 +23,15 @@ const statusConfig: Record<
     icon: <Loader2 className="animate-spin" />,
     className: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
   },
-  "Pending Approval": {
+  "Awaiting Approval": {
     icon: <AlertTriangle />,
     className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300",
   },
-  "Executing Fix": {
+  "Runbook Executing": {
     icon: <Loader2 className="animate-spin" />,
     className: "bg-accent/20 text-accent-foreground dark:bg-accent/30 dark:text-accent",
   },
-  Resolved: {
+  "Resolution Applied": {
     icon: <CheckCircle2 />,
     className: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
   },
@@ -43,14 +39,18 @@ const statusConfig: Record<
     icon: <Wrench />,
     className: "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300",
   },
-  "Execution Failed": {
+  "Runbook Failed": {
     icon: <XCircle />,
     className: "bg-destructive/20 text-destructive",
   },
+  "Approval Granted": {
+    icon: <CheckCircle2 />,
+    className: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+  },
 };
 
-export function StatusBadge({ status }: { status: ResolutionStatus }) {
-  const config = statusConfig[status] || statusConfig.New;
+export function StatusBadge({ status }: { status: AutomationStatus }) {
+  const config = statusConfig[status];
 
   return (
     <Badge
