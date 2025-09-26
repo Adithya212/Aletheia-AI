@@ -3,7 +3,7 @@
 
 import { suggestRootCause } from '@/ai/flows/suggest-root-cause';
 import { historicalIncidents } from '@/lib/data';
-import type { Incident, ActionHistoryItem } from '@/lib/types';
+import type { Incident, ActionHistoryItem, IncidentResolutionFeedback } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 // Helper function to simulate network delay
@@ -13,20 +13,22 @@ const BASE_URL = process.env.NODE_ENV === 'production'
   ? 'https://your-production-url.com' // Replace with your actual production URL
   : 'http://localhost:9002'; // Next.js dev server port
 
-async function logAuditEvent(eventType: 'DENIAL' | 'FAILURE', incidentId: string, fixAction: string | null) {
+async function logAuditEvent(feedback: Omit<IncidentResolutionFeedback, 'feedback_id' | 'user_id' | 'automation_version'>) {
     try {
+        const feedbackData: IncidentResolutionFeedback = {
+            ...feedback,
+            feedback_id: `feedback_${new Date().getTime()}`,
+            user_id: 'operator_1', // Mocked user
+            automation_version: 'v0.1.0' // Mocked version
+        };
+
         await fetch(`${BASE_URL}/api/audit`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                eventType,
-                incidentId,
-                fixAction,
-                timestamp: new Date().toISOString()
-            }),
+            body: JSON.stringify(feedbackData),
         });
     } catch (error) {
-        console.error(`Failed to log audit event for incident ${incidentId}:`, error);
+        console.error(`Failed to log audit event for incident ${feedback.incident_id}:`, error);
     }
 }
 
@@ -163,7 +165,7 @@ async function updateServiceNow(incidentId: string, status: string, notes: strin
     }
 }
 
-export async function executeFix(incidentId: string, fixAction: string): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
+export async function executeFix(incidentId: string, fixAction: string, incident: Incident): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
   console.log(`Executing runbook for incident ${incidentId}: "${fixAction}"`);
   await sleep(2000); // Simulate runbook execution time
 
@@ -190,15 +192,25 @@ export async function executeFix(incidentId: string, fixAction: string): Promise
     };
     await updateServiceNow(incidentId, "In Progress", action.details);
     // Log the failure event
-    await logAuditEvent('FAILURE', incidentId, fixAction);
+     await logAuditEvent({
+        incident_id: incidentId,
+        feedback_type: 'thumbs-down',
+        model_prediction: incident.initial_hypothesis,
+        outcome: 'Failure',
+        model_confidence_score: incident.confidence_score,
+        runbook_execution_status: 'Failure',
+        operator_approval: true,
+        timestamp: new Date().toISOString(),
+        escalation_flag: true,
+    });
   }
 
   revalidatePath('/');
   return { success, message, action_history: [action] };
 }
 
-export async function escalateForManualInvestigation(incidentId: string, deniedFix: string | null): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
-  console.log(`Escalating incident ${incidentId} for manual investigation.`);
+export async function escalateForManualInvestigation(incident: Incident): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
+  console.log(`Escalating incident ${incident.incident_id} for manual investigation.`);
   await sleep(500); // Simulate API call to update status
 
   const action: ActionHistoryItem = {
@@ -207,18 +219,29 @@ export async function escalateForManualInvestigation(incidentId: string, deniedF
       details: "Incident escalated for manual investigation by operator."
   };
 
-  await updateServiceNow(incidentId, "In Progress", action.details);
+  await updateServiceNow(incident.incident_id, "In Progress", action.details);
   
   // Log the denial event
-  await logAuditEvent('DENIAL', incidentId, deniedFix);
+    await logAuditEvent({
+        incident_id: incident.incident_id,
+        feedback_type: 'thumbs-down',
+        operator_comment: 'Operator denied the suggested fix.',
+        model_prediction: incident.initial_hypothesis,
+        outcome: 'Denied',
+        model_confidence_score: incident.confidence_score,
+        runbook_execution_status: 'Denied',
+        operator_approval: false,
+        timestamp: new Date().toISOString(),
+        escalation_flag: true,
+    });
   
   revalidatePath('/');
-  return { success: true, message: `Incident ${incidentId} escalated.`, action_history: [action] };
+  return { success: true, message: `Incident ${incident.incident_id} escalated.`, action_history: [action] };
 }
 
 
-export async function resolveIncident(incidentId: string): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
-  console.log(`Manually closing incident ${incidentId}.`);
+export async function resolveIncident(incident: Incident): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
+  console.log(`Manually closing incident ${incident.incident_id}.`);
   await sleep(500);
 
   const action: ActionHistoryItem = {
@@ -227,8 +250,22 @@ export async function resolveIncident(incidentId: string): Promise<{ success: bo
     details: "Verification period complete. Incident is now closed."
   };
 
-  await updateServiceNow(incidentId, "Closed", action.details);
+  await updateServiceNow(incident.incident_id, "Closed", action.details);
+  
+  // Log the successful resolution
+    await logAuditEvent({
+        incident_id: incident.incident_id,
+        feedback_type: 'thumbs-up',
+        model_prediction: incident.initial_hypothesis,
+        outcome: 'Success',
+        model_confidence_score: incident.confidence_score,
+        runbook_execution_status: incident.automation_status === "Runbook Failed" ? 'Failure' : 'Success',
+        operator_approval: true,
+        timestamp: new Date().toISOString(),
+        escalation_flag: false,
+    });
+
 
   revalidatePath('/');
-  return { success: true, message: `Incident ${incidentId} has been resolved.`, action_history: [action] };
+  return { success: true, message: `Incident ${incident.incident_id} has been resolved.`, action_history: [action] };
 }

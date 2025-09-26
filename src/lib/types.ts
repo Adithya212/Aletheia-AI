@@ -31,3 +31,20 @@ export type Incident = {
   resolution_history_link: string | null;
   action_history: ActionHistoryItem[];
 };
+
+
+export type IncidentResolutionFeedback = {
+    feedback_id: string;
+    incident_id: string;
+    feedback_type: 'thumbs-up' | 'neutral' | 'thumbs-down';
+    operator_comment?: string;
+    model_prediction: string | null;
+    outcome: 'Success' | 'Failure' | 'Denied' | 'Escalated';
+    model_confidence_score: number | null;
+    runbook_execution_status: 'Success' | 'Failure' | 'Denied' | 'N/A';
+    operator_approval: boolean;
+    timestamp: string;
+    user_id: string; // Mocked for now
+    escalation_flag: boolean;
+    automation_version: string; // Mocked for now
+};
