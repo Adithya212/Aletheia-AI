@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -23,7 +23,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useIncidents } from '@/context/incidents-context';
-import Image from 'next/image';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 function ActionButtons({
   incident,
@@ -165,6 +165,13 @@ function ActionButtons({
   }
 }
 
+const correlatedAlerts = [
+    { source: 'Splunk', type: 'Log Error', severity: 'High', timestamp: '2m 15s ago', details: 'Log: "Failed to acquire lock on service thread"', icon: AlertCircle, color: 'text-red-500' },
+    { source: 'Datadog', type: 'CPU Utilization', severity: 'Critical', timestamp: '2m 30s ago', details: 'Metric: CPU_Usage, Value: 95.8', icon: Cpu, color: 'text-red-600' },
+    { source: 'Datadog', type: 'Service Latency', severity: 'Warning', timestamp: '3m 05s ago', details: 'Metric: API_Latency, Value: 1200ms', icon: Shield, color: 'text-orange-500' },
+    { source: 'Splunk', type: 'DB Query Warning', severity: 'Medium', timestamp: '4m 00s ago', details: 'Log: "Query running for >500ms"', icon: Database, color: 'text-yellow-500' },
+]
+
 
 export function IncidentDetails({ incident: initialIncident }: { incident: Incident }) {
   const { incidents, activeIncidentId } = useIncidents();
@@ -176,7 +183,6 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         
-        {/* Center Column: AI Diagnosis & Actions */}
         <div className="lg:col-span-3 space-y-6">
             <Card className="shadow-sm border-blue-200 dark:border-blue-900/60 bg-blue-50/20 dark:bg-blue-900/10">
                 <CardHeader>
@@ -224,7 +230,6 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                 </CardContent>
             </Card>
 
-            {/* Action History Timeline */}
             {incident.action_history && incident.action_history.length > 0 && (
                 <Card>
                     <CardHeader>
@@ -251,7 +256,6 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
 
         </div>
 
-        {/* Right Column: ServiceNow & Anomaly Info */}
         <div className="lg:col-span-2 space-y-4">
           <Card className="shadow-sm">
             <CardHeader className="pb-2">
@@ -273,7 +277,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
           </Card>
           
           <Card>
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
               <AccordionItem value="item-1">
                 <AccordionTrigger className="px-6">
                     <div className="flex items-center gap-2">
@@ -281,18 +285,29 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                         <span className="font-semibold text-base">Alert Correlation</span>
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="px-6">
-                     <p className="text-sm text-muted-foreground mb-2">Visual representation of correlated alerts.</p>
-                     <div className="flex items-center justify-center p-4 bg-muted/30 rounded-lg">
-                        <Image 
-                            src="https://picsum.photos/seed/graph-detail/600/400" 
-                            alt="Incident Correlation Graph" 
-                            width={600} 
-                            height={400} 
-                            className="rounded-md"
-                            data-ai-hint="node graph"
-                        />
-                    </div>
+                <AccordionContent className="px-6 space-y-4">
+                     <p className="text-sm text-muted-foreground italic">
+                        AI Narrative: &quot;These 4 alerts from Datadog & Splunk occurred within 2 minutes, all pointing to resource exhaustion on the `payments-api` service.&quot;
+                     </p>
+                     <div className="space-y-3">
+                        <TooltipProvider>
+                            {correlatedAlerts.map(alert => (
+                            <Tooltip key={alert.details}>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center gap-3 text-sm cursor-default">
+                                        <alert.icon className={`h-4 w-4 shrink-0 ${alert.color}`} />
+                                        <span className='font-mono text-xs text-muted-foreground w-20'>{alert.timestamp}</span>
+                                        <span className="font-medium">{alert.source}:</span>
+                                        <span className="text-muted-foreground truncate">{alert.type} - {alert.severity}</span>
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{alert.details}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            ))}
+                        </TooltipProvider>
+                     </div>
                 </AccordionContent>
               </AccordionItem>
                <AccordionItem value="item-2">
