@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -30,7 +31,6 @@ import {
   escalateForManualInvestigation,
   getNewIncident
 } from "@/lib/actions";
-import { initialIncidents as serverInitialIncidents } from "@/lib/data";
 import type { Incident, AutomationStatus } from "@/lib/types";
 import {
   Loader2,
@@ -160,12 +160,24 @@ interface IncidentTableProps {
 
 
 export function IncidentTable({ title = "Latest Incidents", description = "Live feed of system incidents and AI-driven operational responses.", isPaginated = true }: IncidentTableProps) {
-  const [incidents, setIncidents] = useState<Incident[]>(serverInitialIncidents);
+  const [incidents, setIncidents] = useState<Incident[]>([]);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   
   const [activeIncidentId, setActiveIncidentId] = useState<string | null>(null);
   const [expandedIncidents, setExpandedIncidents] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    // Fetch initial incidents
+    const fetchInitialIncidents = async () => {
+        const initial = await Promise.all([getNewIncident(), getNewIncident(), getNewIncident()]);
+         initial.forEach((inc, i) => {
+            inc.timestamp = new Date(Date.now() - i * 300000).toISOString();
+        });
+        setIncidents(initial);
+    };
+    fetchInitialIncidents();
+  }, []);
 
   const toggleExpand = (incidentId: string) => {
     setExpandedIncidents(prev => {
@@ -384,7 +396,7 @@ export function IncidentTable({ title = "Latest Incidents", description = "Live 
                 </TableRow>
                 {expandedIncidents.has(incident.incident_id) && (
                     <TableRow key={`${incident.incident_id}-details`}>
-                        <TableCell colSpan={7}>
+                        <TableCell colSpan={7} className="bg-muted/20">
                             <IncidentDetails incident={incident} />
                         </TableCell>
                     </TableRow>

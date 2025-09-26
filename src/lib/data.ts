@@ -1,5 +1,6 @@
 import type { Incident } from './types';
 
+// This is now used as a source for historical data for the AI correlation
 export const historicalIncidents: Omit<Incident, 'confidence_score' | 'resolution_history_link' | 'action_history' >[] = [
   {
     incident_id: 'INC001001',
@@ -52,46 +53,5 @@ export const historicalIncidents: Omit<Incident, 'confidence_score' | 'resolutio
     human_approved_fix: 'Check status of upstream services and restart if necessary.',
     automation_status: 'Resolution Applied',
     timestamp: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
-
-export const initialIncidents: Incident[] = [
-  {
-    incident_id: 'INC001005',
-    service: 'database-cluster',
-    description: 'DB_Query_Latency at 2800ms. Multiple logs show "deadlock detected".',
-    priority: 1,
-    anomaly_sources: 'DB_Query_Latency at 2800ms. Multiple logs show "deadlock detected".',
-    initial_hypothesis: 'Database deadlock from long-running transactions.',
-    suggested_fix: 'Identify and terminate the blocking database session.',
-    confidence_score: 0.92,
-    human_approved_fix: null,
-    automation_status: 'Awaiting Approval',
-    timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
-    resolution_history_link: '/incident/INC001003',
-    action_history: [
-        { action: 'Incident Created', timestamp: new Date(Date.now() - 1.1 * 60 * 60 * 1000).toISOString(), details: 'Created in ServiceNow with ID INC001005' },
-        { action: 'AI Correlation', timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), details: 'AI suggested fix with confidence 0.92.' },
-    ]
-  },
-  {
-    incident_id: 'INC001006',
-    service: 'auth-service',
-    description: '50% of pods reporting OutOfMemoryError in logs.',
-    priority: 2,
-    anomaly_sources: '50% of pods reporting OutOfMemoryError in logs.',
-    initial_hypothesis: 'Possible memory leak in auth-service.',
-    suggested_fix: 'Roll back recent deployment of auth-service.',
-    confidence_score: 0.78,
-    human_approved_fix: 'Roll back recent deployment of auth-service.',
-    automation_status: 'Resolution Applied',
-    timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-    resolution_history_link: '/incident/INC001002',
-    action_history: [
-        { action: 'Incident Created', timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), details: 'Created in ServiceNow with ID INC001006' },
-        { action: 'AI Correlation', timestamp: new Date(Date.now() - 3.9 * 60 * 60 * 1000).toISOString(), details: 'AI suggested fix with confidence 0.78.' },
-        { action: 'Approval Granted', timestamp: new Date(Date.now() - 3.5 * 60 * 60 * 1000).toISOString(), details: 'Operator approved the fix.' },
-        { action: 'Runbook Executed', timestamp: new Date(Date.now() - 3.2 * 60 * 60 * 1000).toISOString(), details: 'Automated fix applied successfully.' },
-    ]
   },
 ];

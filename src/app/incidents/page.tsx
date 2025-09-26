@@ -1,19 +1,33 @@
 
 "use client";
 
+import React, { useState, useEffect, useMemo } from 'react';
 import { Header } from '@/components/header';
 import { IncidentCard } from '@/components/dashboard/incident-card';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
-import { initialIncidents } from '@/lib/data';
 import { getNewIncident } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import type { Incident } from '@/lib/types';
-import React, { useState, useEffect, useMemo } from 'react';
+import { IncidentDetailsModal } from '@/components/dashboard/incident-details-modal';
 
 export default function IncidentsPage() {
-  const [incidents, setIncidents] = useState<Incident[]>(initialIncidents);
+  const [incidents, setIncidents] = useState<Incident[]>([]);
   const { toast } = useToast();
+  const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
+
+  useEffect(() => {
+    // Fetch initial incidents
+    const fetchInitialIncidents = async () => {
+        const initial = await Promise.all([getNewIncident(), getNewIncident(), getNewIncident(), getNewIncident(), getNewIncident()]);
+        // Add some delay to timestamps to make them different
+        initial.forEach((inc, i) => {
+            inc.timestamp = new Date(Date.now() - i * 300000).toISOString();
+        });
+        setIncidents(initial);
+    };
+    fetchInitialIncidents();
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(async () => {
@@ -31,6 +45,14 @@ export default function IncidentsPage() {
   const sortedIncidents = useMemo(() => {
     return [...incidents].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [incidents]);
+  
+  const handleCardClick = (incident: Incident) => {
+    setSelectedIncident(incident);
+  };
+
+  const handleModalClose = () => {
+    setSelectedIncident(null);
+  };
 
   return (
     <div className="flex min-h-screen w-full">
@@ -44,10 +66,17 @@ export default function IncidentsPage() {
            </div>
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {sortedIncidents.map(incident => (
-                <IncidentCard key={incident.incident_id} incident={incident} />
+                <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
               ))}
            </div>
         </main>
+        {selectedIncident && (
+            <IncidentDetailsModal 
+                incident={selectedIncident} 
+                isOpen={!!selectedIncident}
+                onClose={handleModalClose}
+            />
+        )}
       </SidebarInset>
     </div>
   );

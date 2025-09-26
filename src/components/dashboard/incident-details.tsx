@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Incident } from "@/lib/types";
@@ -12,7 +13,7 @@ import { Progress } from "../ui/progress";
 
 export function IncidentDetails({ incident }: { incident: Incident }) {
   return (
-    <div className="bg-muted/30 dark:bg-muted/20 p-4 rounded-lg">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Left Column: AI Diagnosis & Actions */}
@@ -114,5 +115,3 @@ export function IncidentDetails({ incident }: { incident: Incident }) {
     </div>
   );
 }
-
-    

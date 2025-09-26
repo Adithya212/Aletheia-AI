@@ -34,11 +34,8 @@ import {
   FileClock,
   Wand2,
   ShieldQuestion,
-  ChevronDown,
-  ChevronUp
 } from "lucide-react";
 import { StatusBadge } from "./status-badge";
-import { IncidentDetails } from "./incident-details";
 import { cn, getPriorityText, timeSince } from "@/lib/utils";
 import {
   AlertDialog,
@@ -142,11 +139,10 @@ function ActionButtons({
   }
 }
 
-export function IncidentCard({ incident: initialIncident }: { incident: Incident }) {
+export function IncidentCard({ incident: initialIncident, onCardClick }: { incident: Incident, onCardClick?: (incident: Incident) => void }) {
   const [incident, setIncident] = useState(initialIncident);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const updateIncidentStatus = useCallback(
     (
@@ -238,25 +234,30 @@ export function IncidentCard({ incident: initialIncident }: { incident: Incident
   );
 
   return (
-    <Card className={cn("flex flex-col transition-all duration-300", isPending ? "opacity-50" : "", isExpanded ? "col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4" : "")}>
+    <Card 
+        className={cn(
+            "flex flex-col transition-all duration-300 cursor-pointer hover:shadow-lg hover:-translate-y-1", 
+            isPending ? "opacity-50" : "",
+            incident.priority === 1 ? "border-red-500/50" : "border-border"
+        )}
+        onClick={() => onCardClick?.(incident)}
+    >
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
                 <CardTitle className="text-lg">{incident.incident_id}</CardTitle>
-                <CardDescription className={cn(
-                    incident.priority === 1 ? 'text-red-500' : 
-                    incident.priority === 2 ? 'text-orange-500' :
-                    'text-muted-foreground'
-                )}>{getPriorityText(incident.priority)}</CardDescription>
+                <CardDescription>
+                    {timeSince(new Date(incident.timestamp))}
+                </CardDescription>
             </div>
             <StatusBadge status={incident.automation_status} />
         </div>
-        <p className="text-sm text-muted-foreground pt-2">{incident.service}</p>
+        <p className="text-sm text-muted-foreground pt-2 font-semibold">{incident.service}</p>
       </CardHeader>
       <CardContent className="flex-grow space-y-4">
         <div className="flex items-start gap-2 text-sm min-h-[40px]">
             {incident.initial_hypothesis ? <Wand2 className="h-4 w-4 text-primary shrink-0 mt-1" /> : <ShieldQuestion className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />}
-            <span className="truncate" title={incident.initial_hypothesis ?? "Awaiting correlation"}>{incident.initial_hypothesis ?? "Awaiting correlation..."}</span>
+            <span className="line-clamp-2" title={incident.initial_hypothesis ?? "Awaiting correlation"}>{incident.initial_hypothesis ?? "Awaiting correlation..."}</span>
         </div>
         {incident.confidence_score !== null && (
             <div>
@@ -267,9 +268,8 @@ export function IncidentCard({ incident: initialIncident }: { incident: Incident
                 <Progress value={incident.confidence_score * 100} className="h-2" />
             </div>
         )}
-        {isExpanded && <IncidentDetails incident={incident} />}
       </CardContent>
-      <CardFooter className="flex-col gap-4">
+      <CardFooter>
         <ActionButtons
             incident={incident}
             isPending={isPending}
@@ -277,10 +277,6 @@ export function IncidentCard({ incident: initialIncident }: { incident: Incident
             onApprove={handleApprove}
             onDeny={handleDeny}
         />
-        <Button variant="ghost" size="sm" className="w-full" onClick={() => setIsExpanded(!isExpanded)}>
-            {isExpanded ? "Show Less" : "Show More"}
-            {isExpanded ? <ChevronUp className="ml-2 h-4 w-4" /> : <ChevronDown className="ml-2 h-4 w-4" />}
-        </Button>
       </CardFooter>
     </Card>
   );
