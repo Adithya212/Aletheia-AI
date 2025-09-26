@@ -229,6 +229,43 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                     )}
                 </CardContent>
             </Card>
+            
+             <Card>
+                <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
+                <AccordionItem value="item-1">
+                    <AccordionTrigger className="px-6">
+                        <div className="flex items-center gap-2">
+                            <GitMerge className="h-4 w-4"/>
+                            <span className="font-semibold text-base">Alert Correlation</span>
+                        </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-6 space-y-4">
+                        <p className="text-sm text-muted-foreground italic">
+                            AI Narrative: &quot;These 4 alerts from Datadog & Splunk occurred within 2 minutes, all pointing to resource exhaustion on the `payments-api` service.&quot;
+                        </p>
+                        <div className="space-y-3">
+                            <TooltipProvider>
+                                {correlatedAlerts.map(alert => (
+                                <Tooltip key={alert.details}>
+                                    <TooltipTrigger asChild>
+                                        <div className="flex items-center gap-3 text-sm cursor-default">
+                                            <alert.icon className={`h-4 w-4 shrink-0 ${alert.color}`} />
+                                            <span className='font-mono text-xs text-muted-foreground w-20'>{alert.timestamp}</span>
+                                            <span className="font-medium">{alert.source}:</span>
+                                            <span className="text-muted-foreground truncate">{alert.type} - {alert.severity}</span>
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>{alert.details}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                ))}
+                            </TooltipProvider>
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+                </Accordion>
+            </Card>
 
             {incident.action_history && incident.action_history.length > 0 && (
                 <Card>
@@ -278,39 +315,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
           
           <Card>
             <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
-              <AccordionItem value="item-1">
-                <AccordionTrigger className="px-6">
-                    <div className="flex items-center gap-2">
-                        <GitMerge className="h-4 w-4"/>
-                        <span className="font-semibold text-base">Alert Correlation</span>
-                    </div>
-                </AccordionTrigger>
-                <AccordionContent className="px-6 space-y-4">
-                     <p className="text-sm text-muted-foreground italic">
-                        AI Narrative: &quot;These 4 alerts from Datadog & Splunk occurred within 2 minutes, all pointing to resource exhaustion on the `payments-api` service.&quot;
-                     </p>
-                     <div className="space-y-3">
-                        <TooltipProvider>
-                            {correlatedAlerts.map(alert => (
-                            <Tooltip key={alert.details}>
-                                <TooltipTrigger asChild>
-                                    <div className="flex items-center gap-3 text-sm cursor-default">
-                                        <alert.icon className={`h-4 w-4 shrink-0 ${alert.color}`} />
-                                        <span className='font-mono text-xs text-muted-foreground w-20'>{alert.timestamp}</span>
-                                        <span className="font-medium">{alert.source}:</span>
-                                        <span className="text-muted-foreground truncate">{alert.type} - {alert.severity}</span>
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>{alert.details}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                            ))}
-                        </TooltipProvider>
-                     </div>
-                </AccordionContent>
-              </AccordionItem>
-               <AccordionItem value="item-2">
+               <AccordionItem value="item-1">
                 <AccordionTrigger className="px-6">
                     <div className="flex items-center gap-2">
                         <FileWarning className="h-4 w-4"/>
@@ -329,5 +334,3 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     </div>
   );
 }
-
-    
