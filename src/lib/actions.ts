@@ -2,7 +2,7 @@
 
 import { suggestRootCause } from '@/ai/flows/suggest-root-cause';
 import { historicalIncidents } from '@/lib/data';
-import type { Incident } from '@/lib/types';
+import type { Incident, ActionHistoryItem } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 // Helper function to simulate network delay
@@ -98,7 +98,7 @@ export async function runCorrelation(incident: Incident): Promise<{
     // Find the matched incident to get the link
     const matchedIncident = historicalIncidents.find(inc => result.suggestedRootCause.includes(inc.human_approved_fix || ''));
 
-    const newAction = {
+    const newAction: ActionHistoryItem = {
         action: "AI Correlation",
         timestamp: new Date().toISOString(),
         details: `AI suggested fix with confidence ${result.confidenceScore.toFixed(2)}.`
@@ -118,7 +118,7 @@ export async function runCorrelation(incident: Incident): Promise<{
     console.error('AI correlation failed:', error);
     // Return a fallback if AI fails
     const fallback = historicalIncidents[0];
-     const newAction = {
+     const newAction: ActionHistoryItem = {
         action: "AI Correlation Failed",
         timestamp: new Date().toISOString(),
         details: `Using fallback hypothesis.`
@@ -151,15 +151,15 @@ export async function executeFix(incidentId: string, fixAction: string): Promise
 
   const success = Math.random() > 0.15; // 85% success rate
   let message: string;
-  let action: any;
+  let action: ActionHistoryItem;
 
   if (success) {
-    message = `Fix for ${incidentId} executed successfully.`;
+    message = `Fix for ${incidentId} executed successfully. Incident is now under verification.`;
     console.log(`Runbook for ${incidentId} executed successfully.`);
     action = {
       action: "Runbook Executed",
       timestamp: new Date().toISOString(),
-      details: "Automated fix applied successfully."
+      details: "Automated fix applied successfully. Starting verification period."
     };
     await updateServiceNow(incidentId, "Resolved", action.details);
   } else {
@@ -181,7 +181,7 @@ export async function escalateForManualInvestigation(incidentId: string): Promis
   console.log(`Escalating incident ${incidentId} for manual investigation.`);
   await sleep(500); // Simulate API call to update status
 
-  const action = {
+  const action: ActionHistoryItem = {
       action: "Manual Escalation",
       timestamp: new Date().toISOString(),
       details: "Incident escalated for manual investigation by operator."
@@ -191,4 +191,21 @@ export async function escalateForManualInvestigation(incidentId: string): Promis
   
   revalidatePath('/');
   return { success: true, message: `Incident ${incidentId} escalated.`, action_history: [action] };
+}
+
+
+export async function resolveIncident(incidentId: string): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
+  console.log(`Manually closing incident ${incidentId}.`);
+  await sleep(500);
+
+  const action: ActionHistoryItem = {
+    action: "Incident Resolved",
+    timestamp: new Date().toISOString(),
+    details: "Verification period complete. Incident is now closed."
+  };
+
+  await updateServiceNow(incidentId, "Closed", action.details);
+
+  revalidatePath('/');
+  return { success: true, message: `Incident ${incidentId} has been resolved.`, action_history: [action] };
 }

@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useTransition, useCallback } from 'react';
-import { getNewIncident, runCorrelation, executeFix, escalateForManualInvestigation } from '@/lib/actions';
+import { getNewIncident, runCorrelation, executeFix, escalateForManualInvestigation, resolveIncident } from '@/lib/actions';
 import type { Incident, AutomationStatus } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -15,6 +15,7 @@ interface IncidentsContextType {
   handleCorrelate: (incident: Incident, callback?: () => void) => void;
   handleApprove: (incident: Incident, callback?: (result: { success: boolean; message: string; }) => void) => void;
   handleDeny: (incident: Incident, callback?: () => void) => void;
+  handleResolve: (incident: Incident, callback?: () => void) => void;
 }
 
 const IncidentsContext = createContext<IncidentsContextType | undefined>(undefined);
@@ -105,7 +106,7 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
           incident.incident_id,
           incident.suggested_fix
         );
-        updateIncidentStatus(incident.incident_id, result.success ? "Resolution Applied" : "Runbook Failed", { action_history: result.action_history });
+        updateIncidentStatus(incident.incident_id, result.success ? "Under Verification" : "Runbook Failed", { action_history: result.action_history });
         return result;
       }, callback);
     },
@@ -123,6 +124,17 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
     [handleAction, updateIncidentStatus]
   );
 
+  const handleResolve = useCallback(
+      (incident: Incident, callback?: () => void) => {
+          handleAction(incident.incident_id, async () => {
+              const result = await resolveIncident(incident.incident_id);
+              updateIncidentStatus(incident.incident_id, "Resolved", { action_history: result.action_history });
+              return result;
+          }, callback);
+      },
+      [handleAction, updateIncidentStatus]
+  );
+
   return (
     <IncidentsContext.Provider value={{ 
         incidents, 
@@ -132,7 +144,8 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
         setSelectedIncidentId,
         handleCorrelate,
         handleApprove,
-        handleDeny
+        handleDeny,
+        handleResolve
     }}>
       {children}
     </IncidentsContext.Provider>

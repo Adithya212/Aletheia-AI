@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Header } from '@/components/header';
 import { IncidentCard } from '@/components/dashboard/incident-card';
 import { AppSidebar } from '@/components/sidebar';
@@ -18,7 +18,10 @@ export default function IncidentsPage() {
   }, [incidents, selectedIncidentId]);
 
   const sortedIncidents = useMemo(() => {
-    return [...incidents].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    // Filter out resolved incidents and then sort
+    return incidents
+      .filter(inc => inc.automation_status !== 'Resolved')
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [incidents]);
   
   const handleCardClick = (incident: Incident) => {

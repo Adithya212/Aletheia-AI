@@ -4,7 +4,9 @@ export type AutomationStatus =
   | "Awaiting Approval"
   | "Approval Granted"
   | "Runbook Executing"
-  | "Resolution Applied"
+  | "Resolution Applied" // Kept for legacy, new flow uses Under Verification -> Resolved
+  | "Under Verification"
+  | "Resolved"
   | "Manual Investigation"
   | "Runbook Failed";
 

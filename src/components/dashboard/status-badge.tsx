@@ -9,6 +9,8 @@ import {
   Wrench,
   XCircle,
   FileSearch,
+  ShieldCheck,
+  PackageCheck,
 } from "lucide-react";
 
 const statusConfig: Record<
@@ -31,9 +33,17 @@ const statusConfig: Record<
     icon: <Loader2 className="animate-spin" />,
     className: "bg-accent/20 text-accent-foreground dark:bg-accent/30 dark:text-accent",
   },
-  "Resolution Applied": {
+  "Resolution Applied": { // Legacy
     icon: <CheckCircle2 />,
     className: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+  },
+  "Under Verification": {
+    icon: <ShieldCheck />,
+    className: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",
+  },
+  "Resolved": {
+    icon: <PackageCheck />,
+    className: "bg-gray-100 text-gray-800 dark:bg-gray-900/40 dark:text-gray-300",
   },
   "Manual Investigation": {
     icon: <Wrench />,
@@ -51,6 +61,10 @@ const statusConfig: Record<
 
 export function StatusBadge({ status }: { status: AutomationStatus }) {
   const config = statusConfig[status];
+
+  if (!config) {
+    return <Badge>{status}</Badge>;
+  }
 
   return (
     <Badge

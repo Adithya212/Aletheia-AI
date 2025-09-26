@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -31,14 +31,14 @@ function ActionButtons({
   incident: Incident;
   isPending: boolean;
 }) {
-  const { handleApprove, handleDeny, handleCorrelate } = useIncidents();
+  const { handleApprove, handleDeny, handleCorrelate, handleResolve } = useIncidents();
   const { toast } = useToast();
 
   const onApprove = () => {
     handleApprove(incident, (result) => {
        if (result.success) {
           toast({
-            title: "Fix Executed",
+            title: "Fix Executing",
             description: result.message,
             variant: 'default',
             className: 'bg-green-100 dark:bg-green-900/50 border-green-300 dark:border-green-800'
@@ -73,8 +73,17 @@ function ActionButtons({
         });
     });
   }
+  
+  const onResolve = () => {
+      handleResolve(incident, () => {
+          toast({
+              title: "Incident Resolved",
+              description: `Incident ${incident.incident_id} has been successfully closed.`
+          });
+      })
+  }
 
-  const isActionable = incident.automation_status === "Awaiting Approval" || incident.automation_status === 'Pending Correlation';
+  const isActionable = ["Awaiting Approval", "Pending Correlation", "Under Verification"].includes(incident.automation_status)
 
   if (isPending && isActionable) {
     return <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />;
@@ -119,12 +128,35 @@ function ActionButtons({
           </AlertDialogContent>
         </AlertDialog>
       );
+    case "Under Verification":
+        return (
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button className="w-full" variant="outline">
+                        <PackageCheck className="mr-2 h-4 w-4" />
+                        Mark as Resolved
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Confirm Incident Resolution</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Are you sure you want to close this incident? This action assumes the fix has been verified and the service is stable.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={onResolve}>Confirm Resolution</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        );
     case "Runbook Failed":
     case "Manual Investigation":
       return (
-        <Button size="sm" variant="secondary" onClick={onDeny} className="w-full">
+        <Button size="sm" variant="secondary" onClick={onCorrelate} className="w-full">
           <FileClock className="mr-2 h-4 w-4" />
-          Re-investigate
+          Re-investigate with AI
         </Button>
       );
     default:
