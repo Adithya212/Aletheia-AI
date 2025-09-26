@@ -1,11 +1,15 @@
+
+"use client";
+
 import { Header } from '@/components/header';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { MttrTrendChart } from '@/components/analytics/mttr-trend-chart';
 import { AutomationImpactChart } from '@/components/analytics/automation-impact-chart';
 import { UptimeChart } from '@/components/analytics/uptime-chart';
+import withAuth from '@/components/with-auth';
 
-export default function AnalyticsPage() {
+function AnalyticsPage() {
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -25,3 +29,5 @@ export default function AnalyticsPage() {
     </div>
   );
 }
+
+export default withAuth(AnalyticsPage);

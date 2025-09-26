@@ -1,11 +1,15 @@
+
+"use client";
+
 import { Header } from '@/components/header';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { RunbookCatalog } from '@/components/automation/runbook-catalog';
 import { RunbookStatus } from '@/components/dashboard/runbook-status';
 import { Card } from '@/components/ui/card';
+import withAuth from '@/components/with-auth';
 
-export default function AutomationPage() {
+function AutomationPage() {
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -26,3 +30,5 @@ export default function AutomationPage() {
     </div>
   );
 }
+
+export default withAuth(AutomationPage);

@@ -1,12 +1,14 @@
 
-import { AletheiaAIIcon } from "@/components/icons";
+"use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Bell, Github, Search } from "lucide-react";
-import { Input } from "./ui/input";
+import { useAuth } from "@/context/auth-context";
+import { Bell, Github } from "lucide-react";
 
 export function Header() {
+  const { currentUser } = useAuth();
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <div className="flex items-center gap-2">
@@ -23,10 +25,12 @@ export function Header() {
             <Github className="h-4 w-4" />
           </a>
         </Button>
-        <Avatar className="h-9 w-9">
-          <AvatarImage src="https://picsum.photos/seed/aletheia-user/100/100" alt="User Avatar" data-ai-hint="profile picture" />
-          <AvatarFallback>AI</AvatarFallback>
-        </Avatar>
+        {currentUser && (
+          <Avatar className="h-9 w-9">
+            <AvatarImage src={`https://picsum.photos/seed/${currentUser.uid}/100/100`} alt="User Avatar" data-ai-hint="profile picture" />
+            <AvatarFallback>{currentUser.email?.[0].toUpperCase()}</AvatarFallback>
+          </Avatar>
+        )}
       </div>
     </header>
   );

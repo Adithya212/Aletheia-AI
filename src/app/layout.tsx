@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { IncidentsProvider } from '@/context/incidents-context';
+import { AuthProvider } from '@/context/auth-context';
 
 export const metadata: Metadata = {
   title: 'Aletheia AI',
@@ -27,11 +28,13 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased', 'min-h-screen bg-background')}>
-        <SidebarProvider>
-          <IncidentsProvider>
-            {children}
-          </IncidentsProvider>
-        </SidebarProvider>
+        <AuthProvider>
+          <SidebarProvider>
+            <IncidentsProvider>
+              {children}
+            </IncidentsProvider>
+          </SidebarProvider>
+        </AuthProvider>
         <Toaster />
       </body>
     </html>

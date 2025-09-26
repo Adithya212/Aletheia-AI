@@ -1,12 +1,14 @@
 
+"use client";
 
 import { Header } from '@/components/header';
 import { IncidentTable } from '@/components/dashboard/incident-table';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { StatsGrid } from '@/components/dashboard/stats-grid';
+import withAuth from '@/components/with-auth';
 
-export default function DashboardPage() {
+function DashboardPage() {
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -30,3 +32,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+export default withAuth(DashboardPage);

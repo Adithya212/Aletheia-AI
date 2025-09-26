@@ -11,9 +11,9 @@ export default function LandingPage() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const handleNavigation = () => {
+  const handleNavigation = (path: string) => {
     startTransition(() => {
-      router.push('/home');
+      router.push(path);
     });
   };
 
@@ -32,7 +32,7 @@ export default function LandingPage() {
         <div className="mt-6 flex flex-col sm:flex-row gap-4">
             <Button 
                 size="lg"
-                onClick={handleNavigation}
+                onClick={() => handleNavigation('/signup')}
                 disabled={isPending}
             >
                 {isPending && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
@@ -41,10 +41,10 @@ export default function LandingPage() {
             <Button 
                 size="lg" 
                 variant="outline"
-                onClick={handleNavigation}
+                onClick={() => handleNavigation('/login')}
                 disabled={isPending}
             >
-                Login or Signup
+                Login
             </Button>
         </div>
       </div>

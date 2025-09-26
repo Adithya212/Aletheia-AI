@@ -1,7 +1,7 @@
 
 "use client";
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Sidebar,
@@ -21,9 +21,13 @@ import {
   CircleHelp,
   GitFork,
   Home,
+  LogOut,
 } from "lucide-react";
 import { AletheiaAIIcon } from "./icons";
 import { Separator } from "./ui/separator";
+import { useAuth } from '@/context/auth-context';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Button } from './ui/button';
 
 const menuItems = [
     { icon: Home, label: "Home", href: "/home" },
@@ -36,6 +40,13 @@ const menuItems = [
 export function AppSidebar() {
   const { state } = useSidebar();
   const pathname = usePathname();
+  const { currentUser, signOut } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+      await signOut();
+      router.push('/login');
+  }
 
   return (
     <Sidebar>
@@ -49,7 +60,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-                <Link href={item.href}>
+                <Link href={item.href} passHref>
                     <SidebarMenuButton
                         isActive={pathname === item.href}
                         tooltip={item.label}
@@ -64,6 +75,23 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <Separator className="my-2" />
+        {currentUser && (
+            <div className="flex items-center gap-2 p-2">
+                <Avatar className="h-9 w-9">
+                    <AvatarImage src={`https://picsum.photos/seed/${currentUser.uid}/100/100`} alt="User Avatar" data-ai-hint="profile picture" />
+                    <AvatarFallback>{currentUser.email?.[0].toUpperCase()}</AvatarFallback>
+                </Avatar>
+                {state === 'expanded' && (
+                    <div className="flex flex-col truncate">
+                        <span className="text-sm font-semibold truncate">{currentUser.email}</span>
+                        <Button variant="link" size="sm" onClick={handleSignOut} className="h-auto p-0 justify-start text-muted-foreground hover:text-primary">
+                            <LogOut className="mr-2 h-4 w-4"/>
+                            Sign Out
+                        </Button>
+                    </div>
+                )}
+            </div>
+        )}
         <SidebarMenu>
             <SidebarMenuItem>
                 <SidebarMenuButton>

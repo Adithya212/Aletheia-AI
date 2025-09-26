@@ -1,9 +1,13 @@
+
+"use client";
+
 import { Header } from '@/components/header';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import withAuth from '@/components/with-auth';
 
-export default function SettingsPage() {
+function SettingsPage() {
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -25,3 +29,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+export default withAuth(SettingsPage);

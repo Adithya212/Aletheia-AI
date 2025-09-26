@@ -20,8 +20,9 @@ import {
 } from "@/components/ui/select";
 import { Search } from 'lucide-react';
 import { allStatuses } from '@/lib/types';
+import withAuth from '@/components/with-auth';
 
-export default function IncidentsPage() {
+function IncidentsPage() {
   const { incidents, selectedIncidentId, setSelectedIncidentId } = useIncidents();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<AutomationStatus | 'all'>('all');
@@ -105,3 +106,5 @@ export default function IncidentsPage() {
     </div>
   );
 }
+
+export default withAuth(IncidentsPage);
