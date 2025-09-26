@@ -29,7 +29,7 @@ export default function SignUpPage() {
     try {
       await signUp(auth, email, password);
       toast({ title: "Account Created", description: "Redirecting to your dashboard..."});
-      router.push('/home');
+      router.push('/');
     } catch (error: any) {
       setError(error.message);
       toast({ variant: "destructive", title: "Sign Up Failed", description: error.message });

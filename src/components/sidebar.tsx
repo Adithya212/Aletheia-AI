@@ -30,7 +30,7 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Button } from './ui/button';
 
 const menuItems = [
-    { icon: Home, label: "Home", href: "/home" },
+    { icon: Home, label: "Home", href: "/" },
     { icon: Bell, label: "Incident Management", href: "/incidents" },
     { icon: Wrench, label: "Automation", href: "/automation" },
     { icon: BarChart, label: "Analytics", href: "/analytics" },

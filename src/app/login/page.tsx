@@ -30,7 +30,7 @@ export default function LoginPage() {
     try {
       await signIn(auth, email, password);
       toast({ title: "Login Successful", description: "Redirecting to your dashboard..."});
-      router.push('/home');
+      router.push('/');
     } catch (error: any) {
       setError(error.message);
       toast({ variant: "destructive", title: "Login Failed", description: error.message });
