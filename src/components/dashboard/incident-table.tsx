@@ -45,7 +45,6 @@ import {
   ShieldQuestion,
 } from "lucide-react";
 import React, { useState, useTransition, useEffect, useMemo, useCallback } from "react";
-import { formatDistanceToNow } from "date-fns";
 import { StatusBadge } from "./status-badge";
 import { IncidentDetails } from "./incident-details";
 import { cn, getPriorityText } from "@/lib/utils";
@@ -372,3 +371,5 @@ export function IncidentTable() {
     </Card>
   );
 }
+
+    

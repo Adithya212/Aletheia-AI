@@ -114,3 +114,5 @@ export function IncidentDetails({ incident }: { incident: Incident }) {
     </div>
   );
 }
+
+    
