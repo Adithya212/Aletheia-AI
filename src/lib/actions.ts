@@ -109,7 +109,7 @@ export async function runCorrelation(incident: Incident): Promise<{
 
   try {
     const result = await suggestRootCause({
-      incidentText: `Service: ${incident.service}, Description: ${incident.description}`,
+      incidentText: incident.anomaly_sources, // Pass the raw log data to the AI
       historicalIncidentTexts,
     });
 
@@ -232,5 +232,3 @@ export async function resolveIncident(incidentId: string): Promise<{ success: bo
   revalidatePath('/');
   return { success: true, message: `Incident ${incidentId} has been resolved.`, action_history: [action] };
 }
-
-    

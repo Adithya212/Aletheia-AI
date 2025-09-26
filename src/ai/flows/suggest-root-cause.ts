@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -12,10 +13,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestRootCauseInputSchema = z.object({
-  incidentText: z.string().describe('The text describing the new incident.'),
+  incidentText: z.string().describe('The text describing the new incident, including raw log/alert data.'),
   historicalIncidentTexts: z
     .array(z.string())
-    .describe('Array of historical incident texts.'),
+    .describe('Array of historical incident texts for context and determining fixes.'),
 });
 export type SuggestRootCauseInput = z.infer<typeof SuggestRootCauseInputSchema>;
 
@@ -44,22 +45,22 @@ const prompt = ai.definePrompt({
   name: 'suggestRootCausePrompt',
   input: {schema: SuggestRootCauseInputSchema},
   output: {schema: SuggestRootCauseOutputSchema},
-  prompt: `You are an expert IT operator tasked with determining the root cause of incidents based on historical data.
+  prompt: `You are an expert IT operator tasked with determining the root cause of incidents.
 
-You are given the text of a new incident, and a list of historical incidents.
+You are given the raw log and alert data for a new incident, and a list of historical incidents with their proven fixes.
 
 Your task is to:
-1. Find the historical incident that is most similar to the new incident.
-2. Use the 'human_approved_fix' from the most similar historical incident as the 'suggestedRootCause' for the new incident.
-3. Generate a 'confidenceScore' (0-1) indicating how confident you are in this suggestion. Base this on the similarity of the descriptions.
-4. Construct a 'reasoning' statement based on the analysis. Use one of the following templates, filling in the placeholders with real data from the new and historical incidents.
+1. Analyze the raw log data for the new incident to determine the most likely root cause.
+2. Find the most appropriate fix by looking at the historical incidents. Match the problem type from the new incident to the problem type in a historical incident, and select that fix.
+3. Generate a 'confidenceScore' (0-1) indicating how confident you are in this suggestion. Base this on how well the new incident's logs match the problem description of the historical incident.
+4. Construct a 'reasoning' statement based on your analysis of the new incident's log data. Use one of the following templates, filling in the placeholders.
 
 Templates for reasoning:
-- "Based on a similar incident on {service_name} that occurred recently, the likely root cause is {error_type}."
-- "Alert patterns indicating {error_type} were detected in {service_name}, consistent with issues observed in a past incident."
-- "There is high confidence ({confidence}%) that the incident was caused by {error_type} within the {service_name} module, referencing a past event."
+- "The high error rate in '{service_name}' is directly correlated with '{error_type}' errors observed in the logs."
+- "Log analysis indicates resource exhaustion in '{service_name}', specifically '{error_type}'."
+- "The incident was likely caused by '{error_type}' within the '{service_name}' module, as evidenced by multiple log entries."
 
-New incident:
+New incident data (Log/Alert):
 {{incidentText}}
 
 Historical incidents (format is "Incident ID, Service, Description, Approved Fix"):
