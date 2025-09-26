@@ -353,31 +353,6 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                     </Accordion>
                 </Card>
             )}
-
-            {incident.action_history && incident.action_history.length > 0 && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                           <History className="h-5 w-5"/>
-                           Action History
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="relative pl-6">
-                            <div className="absolute left-0 top-0 h-full w-0.5 bg-border -translate-x-1/2 ml-3"></div>
-                            {incident.action_history.map((action, index) => (
-                                <div key={index} className="relative mb-6 last:mb-0">
-                                    <div className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-primary z-10 -translate-x-1/2 ml-1.5"></div>
-                                    <p className="font-semibold">{action.action}</p>
-                                    <p className="text-sm text-muted-foreground">{action.details}</p>
-                                    <p className="text-xs text-muted-foreground mt-1">{format(new Date(action.timestamp), "MMM d, yyyy, h:mm:ss a")}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
-
         </div>
 
         <div className="lg:col-span-2 space-y-4">
@@ -416,8 +391,31 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
             </Accordion>
           </Card>
         </div>
-
       </div>
+
+      {incident.action_history && incident.action_history.length > 0 && (
+          <Card>
+              <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                      <History className="h-5 w-5"/>
+                      Action History
+                  </CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <div className="relative pl-6">
+                      <div className="absolute left-0 top-0 h-full w-0.5 bg-border -translate-x-1/2 ml-3"></div>
+                      {incident.action_history.map((action, index) => (
+                          <div key={index} className="relative mb-6 last:mb-0">
+                              <div className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-primary z-10 -translate-x-1/2 ml-1.5"></div>
+                              <p className="font-semibold">{action.action}</p>
+                              <p className="text-sm text-muted-foreground">{action.details}</p>
+                              <p className="text-xs text-muted-foreground mt-1">{format(new Date(action.timestamp), "MMM d, yyyy, h:mm:ss a")}</p>
+                          </div>
+                      ))}
+                  </div>
+              </CardContent>
+          </Card>
+      )}
     </div>
   );
 }
