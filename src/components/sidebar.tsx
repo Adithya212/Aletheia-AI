@@ -1,0 +1,78 @@
+"use client";
+
+import {
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarFooter,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import {
+  LayoutDashboard,
+  Bell,
+  Wrench,
+  BarChart,
+  Settings,
+  CircleHelp,
+  GitFork,
+} from "lucide-react";
+import { SmartOpsIcon } from "./icons";
+import { Separator } from "./ui/separator";
+
+const menuItems = [
+    { icon: LayoutDashboard, label: "Dashboard", href: "#" },
+    { icon: Bell, label: "Incident Management", href: "#", badge: "3" },
+    { icon: Wrench, label: "Automation", href: "#" },
+    { icon: BarChart, label: "Analytics", href: "#" },
+    { icon: Settings, label: "Settings", href: "#" },
+]
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <div className="flex items-center gap-2">
+            <SmartOpsIcon className="h-7 w-7 text-primary" />
+            {state === 'expanded' && <h1 className="text-xl font-bold">SmartOps</h1>}
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          {menuItems.map((item) => (
+            <SidebarMenuItem key={item.label}>
+              <SidebarMenuButton
+                href={item.href}
+                isActive={item.label === "Dashboard"}
+                tooltip={item.label}
+              >
+                <item.icon />
+                <span>{item.label}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+      <SidebarFooter>
+        <Separator className="my-2" />
+        <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton href="#">
+                    <CircleHelp />
+                    <span>Help & Support</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton href="#">
+                    <GitFork />
+                    <span>Version 0.1.0</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

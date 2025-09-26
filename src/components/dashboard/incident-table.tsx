@@ -42,12 +42,24 @@ import {
   Wand2,
   ChevronDown,
   ChevronRight,
+  ShieldQuestion,
 } from "lucide-react";
 import React, { useState, useTransition, useEffect, useMemo, useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { StatusBadge } from "./status-badge";
 import { IncidentDetails } from "./incident-details";
-import { cn } from "@/lib/utils";
+import { cn, getPriorityText } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 function ActionButtons({
   incident,
@@ -69,32 +81,55 @@ function ActionButtons({
   if (isPending && isActionable) {
     return <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />;
   }
+
+  const handleConfirmation = (e: React.MouseEvent, action: (i: Incident) => void) => {
+    e.stopPropagation();
+    action(incident);
+  };
   
   switch (incident.automation_status) {
     case "Pending Correlation":
       return (
-        <Button size="sm" onClick={() => onCorrelate(incident)}>
+        <Button size="sm" onClick={(e) => handleConfirmation(e, onCorrelate)}>
           <Sparkles className="mr-2 h-4 w-4" />
           Correlate
         </Button>
       );
     case "Awaiting Approval":
       return (
-        <div className="flex justify-center gap-2">
-          <Button size="sm" variant="outline" className="border-green-600 text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-900/50" onClick={() => onApprove(incident)}>
-            <Check className="mr-2 h-4 w-4" />
-            Approve
-          </Button>
-          <Button size="sm" variant="destructive" onClick={() => onDeny(incident)}>
-            <X className="mr-2 h-4 w-4" />
-            Deny
-          </Button>
-        </div>
+        <AlertDialog>
+          <div className="flex justify-center gap-2">
+            <AlertDialogTrigger asChild>
+               <Button size="sm" variant="outline" className="border-green-600 text-green-600 hover:bg-green-50 hover:text-green-700 dark:hover:bg-green-900/50" onClick={e => e.stopPropagation()}>
+                <Check className="mr-2 h-4 w-4" />
+                Approve
+              </Button>
+            </AlertDialogTrigger>
+            <Button size="sm" variant="destructive" onClick={(e) => handleConfirmation(e, onDeny)}>
+              <X className="mr-2 h-4 w-4" />
+              Deny
+            </Button>
+          </div>
+          <AlertDialogContent onClick={e => e.stopPropagation()}>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm AI-Suggested Fix</AlertDialogTitle>
+              <AlertDialogDescription>
+                You are about to execute the following runbook:
+                <div className="font-mono bg-muted p-2 my-2 rounded-md text-sm text-foreground">{incident.suggested_fix}</div>
+                This action cannot be undone. Are you sure you want to proceed?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={(e) => handleConfirmation(e, onApprove)} className="bg-green-600 hover:bg-green-700">Approve & Auto-Fix</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       );
     case "Runbook Failed":
     case "Manual Investigation":
       return (
-        <Button size="sm" variant="secondary" onClick={() => onDeny(incident)}>
+        <Button size="sm" variant="secondary" onClick={(e) => handleConfirmation(e, onDeny)}>
           <FileClock className="mr-2 h-4 w-4" />
           Re-investigate
         </Button>
@@ -103,12 +138,12 @@ function ActionButtons({
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
+            <Button variant="ghost" className="h-8 w-8 p-0" onClick={e => e.stopPropagation()}>
               <span className="sr-only">Open menu</span>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" onClick={e => e.stopPropagation()}>
             <DropdownMenuItem>View Logs</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -157,7 +192,7 @@ export function IncidentTable() {
     ) => {
       setIncidents((prev) =>
         prev.map((inc) =>
-          inc.incident_id === id ? { ...inc, automation_status: status, ...data } : inc
+          inc.incident_id === id ? { ...inc, automation_status: status, ...data, action_history: data?.action_history ? [...inc.action_history, ...data.action_history] : inc.action_history } : inc
         )
       );
     },
@@ -212,8 +247,9 @@ export function IncidentTable() {
           incident.incident_id,
           incident.suggested_fix
         );
+        updateIncidentStatus(incident.incident_id, result.success ? "Resolution Applied" : "Runbook Failed", { action_history: result.action_history });
+        
         if (result.success) {
-          updateIncidentStatus(incident.incident_id, "Resolution Applied");
           toast({
             title: "Fix Executed",
             description: result.message,
@@ -221,7 +257,6 @@ export function IncidentTable() {
             className: 'bg-green-100 dark:bg-green-900/50 border-green-300 dark:border-green-800'
           });
         } else {
-          updateIncidentStatus(incident.incident_id, "Runbook Failed");
           toast({
             variant: "destructive",
             title: "Execution Failed",
@@ -236,8 +271,8 @@ export function IncidentTable() {
   const handleDeny = useCallback(
     (incident: Incident) => {
       handleAction(incident.incident_id, async () => {
-        await escalateForManualInvestigation(incident.incident_id);
-        updateIncidentStatus(incident.incident_id, "Manual Investigation");
+        const result = await escalateForManualInvestigation(incident.incident_id);
+        updateIncidentStatus(incident.incident_id, "Manual Investigation", { action_history: result.action_history });
         toast({
           title: "Incident Escalated",
           description: `Incident ${incident.incident_id} requires manual investigation.`,
@@ -254,9 +289,9 @@ export function IncidentTable() {
   }, [incidents]);
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-lg h-full">
       <CardHeader>
-        <CardTitle>Active Incidents</CardTitle>
+        <CardTitle>Latest Incidents</CardTitle>
         <CardDescription>
           Live feed of system incidents and AI-driven operational responses.
         </CardDescription>
@@ -269,10 +304,9 @@ export function IncidentTable() {
                 <TableHead className="w-[40px]"></TableHead>
                 <TableHead className="w-[120px]">Incident ID</TableHead>
                 <TableHead>Service</TableHead>
-                <TableHead>Automation Status</TableHead>
-                <TableHead>AI Hypothesis</TableHead>
+                <TableHead>Hypothesis</TableHead>
                 <TableHead className="text-right">Confidence</TableHead>
-                <TableHead>Age</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-center w-[200px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -280,23 +314,23 @@ export function IncidentTable() {
               {sortedIncidents.map((incident) => (
                 <React.Fragment key={incident.incident_id}>
                 <TableRow
-                  className={cn("transition-colors", isPending && activeIncidentId === incident.incident_id ? "opacity-50" : "")}
+                  className={cn("transition-colors cursor-pointer", isPending && activeIncidentId === incident.incident_id ? "opacity-50" : "")}
                   onClick={() => toggleExpand(incident.incident_id)}
                 >
                   <TableCell>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                       {expandedIncidents.has(incident.incident_id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                    </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                         {expandedIncidents.has(incident.incident_id) ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      </Button>
                   </TableCell>
-                  <TableCell className="font-medium">{incident.incident_id}</TableCell>
+                  <TableCell className="font-medium">
+                      <div className="font-medium">{incident.incident_id}</div>
+                      <div className="text-xs text-muted-foreground">{getPriorityText(incident.priority)}</div>
+                  </TableCell>
                   <TableCell>{incident.service}</TableCell>
-                  <TableCell>
-                    <StatusBadge status={incident.automation_status} />
-                  </TableCell>
                   <TableCell className="max-w-xs truncate">
                     <div className="flex items-center gap-2">
-                        {incident.initial_hypothesis && <Wand2 className="h-4 w-4 text-primary shrink-0" />}
-                        <span title={incident.initial_hypothesis ?? undefined}>{incident.initial_hypothesis ?? "N/A"}</span>
+                        {incident.initial_hypothesis ? <Wand2 className="h-4 w-4 text-primary shrink-0" /> : <ShieldQuestion className="h-4 w-4 text-muted-foreground shrink-0" />}
+                        <span title={incident.initial_hypothesis ?? "Awaiting correlation"}>{incident.initial_hypothesis ?? "Awaiting correlation..."}</span>
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-medium">
@@ -309,10 +343,8 @@ export function IncidentTable() {
                       "N/A"
                     )}
                   </TableCell>
-                  <TableCell>
-                    {formatDistanceToNow(new Date(incident.timestamp), {
-                      addSuffix: true,
-                    })}
+                   <TableCell>
+                    <StatusBadge status={incident.automation_status} />
                   </TableCell>
                   <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
                     <ActionButtons 
@@ -326,7 +358,7 @@ export function IncidentTable() {
                 </TableRow>
                 {expandedIncidents.has(incident.incident_id) && (
                     <TableRow key={`${incident.incident_id}-details`}>
-                        <TableCell colSpan={8}>
+                        <TableCell colSpan={7}>
                             <IncidentDetails incident={incident} />
                         </TableCell>
                     </TableRow>

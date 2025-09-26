@@ -27,5 +27,5 @@ export type Incident = {
   automation_status: AutomationStatus;
   timestamp: string; // ISO string
   resolution_history_link: string | null;
-  action_history: ActionHistoryItem[] | null;
+  action_history: ActionHistoryItem[];
 };

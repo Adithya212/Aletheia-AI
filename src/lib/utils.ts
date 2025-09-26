@@ -8,13 +8,13 @@ export function cn(...inputs: ClassValue[]) {
 export function getPriorityText(priority: number) {
   switch (priority) {
     case 1:
-      return "1 - Critical";
+      return "P1 - Critical";
     case 2:
-      return "2 - High";
+      return "P2 - High";
     case 3:
-      return "3 - Medium";
+      return "P3 - Medium";
     case 4:
-      return "4 - Low";
+      return "P4 - Low";
     default:
       return "Unknown";
   }

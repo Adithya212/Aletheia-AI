@@ -15,6 +15,7 @@ const BASE_URL = process.env.NODE_ENV === 'production'
 export async function getNewIncident(): Promise<Incident> {
   try {
     const splunkResponse = await fetch(`${BASE_URL}/api/splunk`);
+    if (!splunkResponse.ok) throw new Error(`Splunk API failed: ${splunkResponse.statusText}`);
     const splunkData = await splunkResponse.json();
 
     const snowResponse = await fetch(`${BASE_URL}/api/servicenow`, {
@@ -26,6 +27,7 @@ export async function getNewIncident(): Promise<Incident> {
         priority: splunkData.priority,
       }),
     });
+    if (!snowResponse.ok) throw new Error(`ServiceNow API failed: ${snowResponse.statusText}`);
     const snowData = await snowResponse.json();
     
     return {
@@ -102,11 +104,7 @@ export async function runCorrelation(incident: Incident): Promise<{
         details: `AI suggested fix with confidence ${result.confidenceScore.toFixed(2)}.`
     };
     
-    await fetch(`${BASE_URL}/api/servicenow/${incident.incident_id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ work_notes: newAction.details }),
-    });
+    await updateServiceNow(incident.incident_id, "In Progress", newAction.details);
 
 
     return {
@@ -114,7 +112,7 @@ export async function runCorrelation(incident: Incident): Promise<{
       suggested_fix: result.suggestedRootCause,
       confidence_score: result.confidenceScore,
       resolution_history_link: matchedIncident ? `/incident/${matchedIncident.incident_id}` : '#',
-      action_history: incident.action_history ? [...incident.action_history, newAction] : [newAction]
+      action_history: [newAction]
     };
   } catch (error) {
     console.error('AI correlation failed:', error);
@@ -130,7 +128,7 @@ export async function runCorrelation(incident: Incident): Promise<{
       suggested_fix: fallback.suggested_fix || 'No fix available',
       confidence_score: 0.42,
       resolution_history_link: `/incident/${fallback.incident_id}`,
-      action_history: incident.action_history ? [...incident.action_history, newAction] : [newAction]
+      action_history: [newAction]
     };
   }
 }
