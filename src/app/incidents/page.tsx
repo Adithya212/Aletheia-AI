@@ -1,70 +1,33 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Header } from '@/components/header';
 import { IncidentCard } from '@/components/dashboard/incident-card';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
-import { getNewIncident } from '@/lib/actions';
-import { useToast } from '@/hooks/use-toast';
-import type { Incident, AutomationStatus } from '@/lib/types';
+import type { Incident } from '@/lib/types';
 import { IncidentDetailsModal } from '@/components/dashboard/incident-details-modal';
+import { useIncidents } from '@/context/incidents-context';
 
 export default function IncidentsPage() {
-  const [incidents, setIncidents] = useState<Incident[]>([]);
-  const { toast } = useToast();
-  const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
-
-  useEffect(() => {
-    // Fetch initial incidents
-    const fetchInitialIncidents = async () => {
-        const initial = await Promise.all([getNewIncident(), getNewIncident(), getNewIncident(), getNewIncident(), getNewIncident()]);
-        // Add some delay to timestamps to make them different
-        initial.forEach((inc, i) => {
-            inc.timestamp = new Date(Date.now() - i * 300000).toISOString();
-        });
-        setIncidents(initial);
-    };
-    fetchInitialIncidents();
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      const newIncident = await getNewIncident();
-      setIncidents((prev) => [newIncident, ...prev]);
-      toast({
-        title: "New Incident Detected",
-        description: `Incident ${newIncident.incident_id} for service ${newIncident.service}.`,
-      });
-    }, 30000); // New incident every 30 seconds
-
-    return () => clearInterval(interval);
-  }, [toast]);
+  const { incidents, selectedIncidentId, setSelectedIncidentId } = useIncidents();
+  
+  const selectedIncident = useMemo(() => {
+    return incidents.find(inc => inc.incident_id === selectedIncidentId) ?? null;
+  }, [incidents, selectedIncidentId]);
 
   const sortedIncidents = useMemo(() => {
     return [...incidents].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [incidents]);
   
   const handleCardClick = (incident: Incident) => {
-    setSelectedIncident(incident);
+    setSelectedIncidentId(incident.incident_id);
   };
 
   const handleModalClose = () => {
-    setSelectedIncident(null);
+    setSelectedIncidentId(null);
   };
-  
-  const onIncidentUpdate = useCallback((updatedIncident: Incident) => {
-    setIncidents(prevIncidents => 
-      prevIncidents.map(inc => 
-        inc.incident_id === updatedIncident.incident_id ? updatedIncident : inc
-      )
-    );
-     if (selectedIncident && selectedIncident.incident_id === updatedIncident.incident_id) {
-      setSelectedIncident(updatedIncident);
-    }
-  }, [selectedIncident]);
-
 
   return (
     <div className="flex min-h-screen w-full">
@@ -82,14 +45,11 @@ export default function IncidentsPage() {
               ))}
            </div>
         </main>
-        {selectedIncident && (
-            <IncidentDetailsModal 
-                incident={selectedIncident} 
-                isOpen={!!selectedIncident}
-                onClose={handleModalClose}
-                onIncidentUpdate={onIncidentUpdate}
-            />
-        )}
+        <IncidentDetailsModal 
+            incident={selectedIncident} 
+            isOpen={!!selectedIncident}
+            onClose={handleModalClose}
+        />
       </SidebarInset>
     </div>
   );

@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { IncidentsProvider } from '@/context/incidents-context';
 
 export const metadata: Metadata = {
   title: 'SmartOps Agent',
@@ -25,9 +27,11 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased', 'min-h-screen bg-background')}>
-        <SidebarProvider>
-          {children}
-        </SidebarProvider>
+        <IncidentsProvider>
+          <SidebarProvider>
+            {children}
+          </SidebarProvider>
+        </IncidentsProvider>
         <Toaster />
       </body>
     </html>

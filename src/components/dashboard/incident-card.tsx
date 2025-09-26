@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from 'react';
+import React, { useTransition } from 'react';
 import {
   Card,
   CardContent,
@@ -11,19 +11,38 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Incident } from "@/lib/types";
-import { Wand2, ShieldQuestion } from "lucide-react";
+import { Wand2, ShieldQuestion, Sparkles, Loader2 } from "lucide-react";
 import { StatusBadge } from "./status-badge";
 import { cn, getPriorityText, timeSince } from "@/lib/utils";
+import { Button } from '../ui/button';
+import { useIncidents } from '@/context/incidents-context';
+import { useToast } from '@/hooks/use-toast';
 
 
 export function IncidentCard({ incident, onCardClick }: { incident: Incident, onCardClick?: (incident: Incident) => void }) {
+  const { handleCorrelate, activeIncidentId } = useIncidents();
+  const [isPending] = useTransition();
+  const { toast } = useToast();
+
+  const onCorrelateClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleCorrelate(incident, () => {
+       toast({
+          title: "Correlation Complete",
+          description: `AI has suggested a fix for ${incident.incident_id}.`,
+        });
+    });
+  }
+
+  const isCorrelating = isPending && activeIncidentId === incident.incident_id;
 
   return (
     <Card 
         className={cn(
-            "flex flex-col transition-all duration-300 cursor-pointer hover:shadow-lg hover:-translate-y-1"
+            "flex flex-col transition-all duration-300 cursor-pointer hover:shadow-lg hover:-translate-y-1",
+            isCorrelating && "opacity-50"
         )}
-        onClick={() => onCardClick?.(incident)}
+        onClick={() => !isCorrelating && onCardClick?.(incident)}
     >
       <CardHeader>
         <div className="flex justify-between items-start">
@@ -51,7 +70,12 @@ export function IncidentCard({ incident, onCardClick }: { incident: Incident, on
         </div>
       </CardContent>
       <CardFooter>
-          {/* Footer can be used for summary stats if needed later */}
+          {incident.automation_status === 'Pending Correlation' && (
+            <Button size="sm" onClick={onCorrelateClick} className="w-full" disabled={isCorrelating}>
+              {isCorrelating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              Correlate
+            </Button>
+          )}
       </CardFooter>
     </Card>
   );

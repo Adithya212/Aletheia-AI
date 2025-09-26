@@ -7,7 +7,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { IncidentDetails } from "./incident-details";
 import type { Incident } from "@/lib/types";
@@ -15,13 +14,12 @@ import { getPriorityText } from "@/lib/utils";
 import { StatusBadge } from "./status-badge";
 
 interface IncidentDetailsModalProps {
-  incident: Incident;
+  incident: Incident | null;
   isOpen: boolean;
   onClose: () => void;
-  onIncidentUpdate: (incident: Incident) => void;
 }
 
-export function IncidentDetailsModal({ incident, isOpen, onClose, onIncidentUpdate }: IncidentDetailsModalProps) {
+export function IncidentDetailsModal({ incident, isOpen, onClose }: IncidentDetailsModalProps) {
   if (!incident) return null;
   
   return (
@@ -37,7 +35,7 @@ export function IncidentDetailsModal({ incident, isOpen, onClose, onIncidentUpda
           </div>
         </DialogHeader>
         <div className="overflow-y-auto pr-6 -mr-6 flex-grow">
-            <IncidentDetails incident={incident} onIncidentUpdate={onIncidentUpdate} />
+            <IncidentDetails incident={incident} />
         </div>
       </DialogContent>
     </Dialog>
