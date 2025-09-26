@@ -10,8 +10,7 @@ export default function IncidentsPage() {
       <SidebarInset>
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
-           <h1 className="text-2xl font-bold">Incident Management</h1>
-           <IncidentTable />
+           <IncidentTable title="Incident Management" description="Comprehensive list of all active and recent incidents." isPaginated={true} />
         </main>
       </SidebarInset>
     </div>

@@ -43,11 +43,12 @@ import {
   ChevronDown,
   ChevronRight,
   ShieldQuestion,
+  ExternalLink,
 } from "lucide-react";
 import React, { useState, useTransition, useEffect, useMemo, useCallback } from "react";
 import { StatusBadge } from "./status-badge";
 import { IncidentDetails } from "./incident-details";
-import { cn, getPriorityText } from "@/lib/utils";
+import { cn, getPriorityText, timeSince } from "@/lib/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,6 +60,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import Link from 'next/link';
 
 function ActionButtons({
   incident,
@@ -150,7 +152,14 @@ function ActionButtons({
   }
 }
 
-export function IncidentTable() {
+interface IncidentTableProps {
+  title?: string;
+  description?: string;
+  isPaginated?: boolean;
+}
+
+
+export function IncidentTable({ title = "Latest Incidents", description = "Live feed of system incidents and AI-driven operational responses.", isPaginated = true }: IncidentTableProps) {
   const [incidents, setIncidents] = useState<Incident[]>(serverInitialIncidents);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -287,13 +296,26 @@ export function IncidentTable() {
     return [...incidents].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [incidents]);
 
+  const displayIncidents = isPaginated ? sortedIncidents : sortedIncidents.slice(0, 5);
+
+
   return (
     <Card className="shadow-lg h-full">
-      <CardHeader>
-        <CardTitle>Latest Incidents</CardTitle>
-        <CardDescription>
-          Live feed of system incidents and AI-driven operational responses.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>{title}</CardTitle>
+          <CardDescription>
+            {description}
+          </CardDescription>
+        </div>
+        {!isPaginated && (
+           <Button asChild variant="outline" size="sm">
+              <Link href="/incidents">
+                View All
+                <ExternalLink className="ml-2 h-4 w-4" />
+              </Link>
+           </Button>
+        )}
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
@@ -310,7 +332,7 @@ export function IncidentTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sortedIncidents.map((incident) => (
+              {displayIncidents.map((incident) => (
                 <React.Fragment key={incident.incident_id}>
                 <TableRow
                   className={cn("transition-colors cursor-pointer", isPending && activeIncidentId === incident.incident_id ? "opacity-50" : "")}
@@ -323,7 +345,12 @@ export function IncidentTable() {
                   </TableCell>
                   <TableCell className="font-medium">
                       <div className="font-medium">{incident.incident_id}</div>
-                      <div className="text-xs text-muted-foreground">{getPriorityText(incident.priority)}</div>
+                      <div className={cn("text-xs",
+                          incident.priority === 1 ? 'text-red-500' : 
+                          incident.priority === 2 ? 'text-orange-500' :
+                          'text-muted-foreground'
+                        )}>{getPriorityText(incident.priority)}</div>
+                        <div className="text-xs text-muted-foreground">{timeSince(new Date(incident.timestamp))}</div>
                   </TableCell>
                   <TableCell>{incident.service}</TableCell>
                   <TableCell className="max-w-xs truncate">
@@ -371,5 +398,3 @@ export function IncidentTable() {
     </Card>
   );
 }
-
-    
