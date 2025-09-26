@@ -9,6 +9,7 @@ import { SidebarInset } from '@/components/ui/sidebar';
 import type { Incident } from '@/lib/types';
 import { IncidentDetailsModal } from '@/components/dashboard/incident-details-modal';
 import { useIncidents } from '@/context/incidents-context';
+import { Separator } from '@/components/ui/separator';
 
 export default function IncidentsPage() {
   const { incidents, selectedIncidentId, setSelectedIncidentId } = useIncidents();
@@ -17,11 +18,18 @@ export default function IncidentsPage() {
     return incidents.find(inc => inc.incident_id === selectedIncidentId) ?? null;
   }, [incidents, selectedIncidentId]);
 
-  const sortedIncidents = useMemo(() => {
+  const activeIncidents = useMemo(() => {
     // Filter out resolved incidents and then sort
     return incidents
       .filter(inc => inc.automation_status !== 'Resolved')
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }, [incidents]);
+
+  const resolvedIncidents = useMemo(() => {
+    return incidents
+        .filter(inc => inc.automation_status === 'Resolved')
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+        .slice(0, 8); // Show last 8 resolved
   }, [incidents]);
   
   const handleCardClick = (incident: Incident) => {
@@ -39,14 +47,27 @@ export default function IncidentsPage() {
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
            <div className="flex items-center justify-between">
-             <h1 className="text-2xl font-bold">Incident Management</h1>
+             <h1 className="text-2xl font-bold">Active Incidents</h1>
              {/* Add filtering/sorting controls here later */}
            </div>
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {sortedIncidents.map(incident => (
+              {activeIncidents.map(incident => (
                 <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
               ))}
            </div>
+            {resolvedIncidents.length > 0 && (
+                <>
+                    <Separator className="my-8" />
+                    <div className="flex items-center justify-between">
+                        <h1 className="text-2xl font-bold">Recently Resolved</h1>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {resolvedIncidents.map(incident => (
+                            <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
+                        ))}
+                    </div>
+                </>
+            )}
         </main>
         <IncidentDetailsModal 
             incident={selectedIncident} 
