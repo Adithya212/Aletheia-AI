@@ -209,14 +209,21 @@ export async function executeFix(incidentId: string, fixAction: string, incident
   return { success, message, action_history: [action] };
 }
 
-export async function escalateForManualInvestigation(incident: Incident): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
+export async function escalateForManualInvestigation(
+  incident: Incident,
+  feedback: { reason: string; comment?: string }
+): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
   console.log(`Escalating incident ${incident.incident_id} for manual investigation.`);
   await sleep(500); // Simulate API call to update status
 
+  const details = feedback.reason === 'Skipped' 
+      ? "Operator denied fix and skipped feedback. Escalating for manual investigation."
+      : `Operator denied fix. Reason: ${feedback.reason}. Comment: ${feedback.comment || 'N/A'}. Escalating for manual investigation.`;
+      
   const action: ActionHistoryItem = {
       action: "Manual Escalation",
       timestamp: new Date().toISOString(),
-      details: "Incident escalated for manual investigation by operator."
+      details
   };
 
   await updateServiceNow(incident.incident_id, "In Progress", action.details);
@@ -225,7 +232,7 @@ export async function escalateForManualInvestigation(incident: Incident): Promis
     await logAuditEvent({
         incident_id: incident.incident_id,
         feedback_type: 'thumbs-down',
-        operator_comment: 'Operator denied the suggested fix.',
+        operator_comment: `Reason: ${feedback.reason} - ${feedback.comment || 'N/A'}`,
         model_prediction: incident.initial_hypothesis,
         outcome: 'Denied',
         model_confidence_score: incident.confidence_score,

@@ -14,7 +14,7 @@ interface IncidentsContextType {
   setSelectedIncidentId: React.Dispatch<React.SetStateAction<string | null>>;
   handleCorrelate: (incident: Incident, callback?: () => void) => void;
   handleApprove: (incident: Incident, callback?: (result: { success: boolean; message: string; }) => void) => void;
-  handleDeny: (incident: Incident, callback?: () => void) => void;
+  handleDeny: (incident: Incident, feedback: { reason: string; comment?: string }, callback?: () => void) => void;
   handleResolve: (incident: Incident, callback?: () => void) => void;
 }
 
@@ -115,9 +115,9 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const handleDeny = useCallback(
-    (incident: Incident, callback?: () => void) => {
+    (incident: Incident, feedback: { reason: string; comment?: string }, callback?: () => void) => {
       handleAction(incident.incident_id, async () => {
-        const result = await escalateForManualInvestigation(incident);
+        const result = await escalateForManualInvestigation(incident, feedback);
         updateIncidentStatus(incident.incident_id, "Manual Investigation", { action_history: result.action_history });
         return result;
       }, callback);

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { Incident } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,16 +25,20 @@ import {
 import { useIncidents } from '@/context/incidents-context';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 import type { LucideIcon } from 'lucide-react';
+import { FeedbackPrompt } from './feedback-prompt';
+import type { FeedbackReason } from './feedback-prompt';
 
 
 function ActionButtons({
   incident,
   isPending,
+  onDenyWithFeedback,
 }: {
   incident: Incident;
   isPending: boolean;
+  onDenyWithFeedback: () => void;
 }) {
-  const { handleApprove, handleDeny, handleCorrelate, handleResolve } = useIncidents();
+  const { handleApprove, handleCorrelate, handleResolve } = useIncidents();
   const { toast } = useToast();
 
   const onApprove = () => {
@@ -54,17 +58,6 @@ function ActionButtons({
           });
         }
     });
-  }
-
-  const onDeny = () => {
-    handleDeny(incident, () => {
-       toast({
-          title: "Incident Escalated",
-          description: `Incident ${incident.incident_id} requires manual investigation.`,
-          variant: "default",
-          className: 'bg-orange-100 dark:bg-orange-900/50 border-orange-300 dark:border-orange-800'
-        });
-    })
   }
 
   const onCorrelate = (e: React.MouseEvent) => {
@@ -110,7 +103,7 @@ function ActionButtons({
                 Approve
               </Button>
             </AlertDialogTrigger>
-            <Button size="sm" variant="destructive" className="flex-1" onClick={onDeny}>
+            <Button size="sm" variant="destructive" className="flex-1" onClick={onDenyWithFeedback}>
               <X className="mr-2 h-4 w-4" />
               Deny
             </Button>
@@ -219,7 +212,7 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
              ],
              Splunk: [
                 { type: 'Log', level: 'WARN', message: 'Long running transaction detected on `user_profiles` table.', icon: Clock, color: 'text-yellow-500'},
-                { type: 'Log', level: 'ERROR', message: 'DEADLOCK DETECTED. Transaction has been rolled back.', icon: AlertCircle, color: 'text-red-500'},
+                { type: 'Log', 'level': 'ERROR', message: 'DEADLOCK DETECTED. Transaction has been rolled back.', icon: AlertCircle, color: 'text-red-500'},
                 { type: 'Log', level: 'ERROR', message: 'Max connection limit reached for user `app_user`.', icon: LogIn, color: 'text-red-500'},
                 { type: 'Log', level: 'CRITICAL', message: 'Database primary `pg-master-1` is not responding to health checks.', icon: ServerCrash, color: 'text-red-600'},
              ]
@@ -256,13 +249,41 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
 }
 
 export function IncidentDetails({ incident: initialIncident }: { incident: Incident }) {
-  const { incidents, activeIncidentId } = useIncidents();
+  const { incidents, activeIncidentId, handleDeny } = useIncidents();
+  const { toast } = useToast();
+  const [showFeedbackFor, setShowFeedbackFor] = useState<string | null>(null);
 
   const incident = incidents.find(i => i.incident_id === initialIncident.incident_id) || initialIncident;
   
   const { source, alerts: correlatedAlerts, narrative } = useMemo(() => generateMockAlerts(incident), [incident]);
   
   const showCorrelation = incident.automation_status !== 'Pending Correlation' && incident.automation_status !== 'Correlating';
+
+  const onDenyWithFeedback = () => {
+    setShowFeedbackFor(incident.incident_id);
+  }
+
+  const onFeedbackSubmit = (reason: FeedbackReason, comment?: string) => {
+    setShowFeedbackFor(null);
+    handleDeny(incident, {reason, comment}, () => {
+        toast({
+            title: "Thank you for your feedback.",
+            description: `Incident ${incident.incident_id} will be escalated.`,
+        });
+    });
+  }
+
+  const onFeedbackSkip = () => {
+    setShowFeedbackFor(null);
+    handleDeny(incident, { reason: 'Skipped'}, () => {
+        toast({
+            title: "Incident Escalated",
+            description: `Incident ${incident.incident_id} requires manual investigation.`,
+            variant: "default",
+            className: 'bg-orange-100 dark:bg-orange-900/50 border-orange-300 dark:border-orange-800'
+        });
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -296,10 +317,18 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                   </div>
               )}
 
-              <ActionButtons 
-                  incident={incident}
-                  isPending={activeIncidentId === incident.incident_id}
-              />
+              {showFeedbackFor === incident.incident_id ? (
+                  <FeedbackPrompt 
+                      onSubmit={onFeedbackSubmit}
+                      onSkip={onFeedbackSkip}
+                  />
+              ) : (
+                  <ActionButtons 
+                      incident={incident}
+                      isPending={activeIncidentId === incident.incident_id}
+                      onDenyWithFeedback={onDenyWithFeedback}
+                  />
+              )}
 
               {incident.resolution_history_link && (
                   <Button variant="link" asChild className="p-0 h-auto text-sm">
@@ -412,5 +441,3 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     </div>
   );
 }
-
-    
