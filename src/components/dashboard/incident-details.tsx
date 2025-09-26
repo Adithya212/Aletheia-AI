@@ -198,21 +198,21 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
         },
         'auth-service': {
             Datadog: [
-                { type: 'Metric', level: 'WARN', message: 'JVM GC pause duration is high (p95 > 1.2s).`, icon: Clock, color: 'text-yellow-500'},
+                { type: 'Metric', level: 'WARN', message: 'JVM GC pause duration is high (p95 > 1.2s).', icon: Clock, color: 'text-yellow-500'},
                 { type: 'Metric', level: 'ERROR', message: 'JVM Heap usage has been > 85% for 10 minutes.', icon: MemoryStick, color: 'text-red-500'},
                 { type: 'Metric', level: 'ERROR', message: 'High rate of 500 errors on /login endpoint.', icon: ServerCrash, color: 'text-red-500'},
                 { type: 'Metric', level: 'CRITICAL', message: 'Auth-service pods are restarting due to OOMKilled.', icon: ServerCrash, color: 'text-red-600'},
             ],
             Splunk: [
                 { type: 'Log', level: 'WARN', message: 'High number of invalid login attempts from IP 1.2.3.4', icon: Shield, color: 'text-yellow-500'},
-                { type: 'Log', level: 'WARN', message: 'JWT signing key is nearing expiration (24 hours).`, icon: Shield, color: 'text-yellow-500'},
+                { type: 'Log', level: 'WARN', message: 'JWT signing key is nearing expiration (24 hours).', icon: Shield, color: 'text-yellow-500'},
                 { type: 'Log', level: 'ERROR', message: '`OutOfMemoryError: Java heap space` detected in pod auth-service-123.', icon: ServerCrash, color: 'text-red-500'},
                 { type: 'Log', level: 'ERROR', message: 'Failed to connect to Redis cache for session storage.', icon: Database, color: 'text-red-500'},
             ]
         },
         'database-cluster': {
              Datadog: [
-                { type: 'Metric', level: 'WARN', message: 'Disk I/O wait time is above 60% on replica `db-replica-2`.`, icon: Cpu, color: 'text-yellow-500' },
+                { type: 'Metric', level: 'WARN', message: 'Disk I/O wait time is above 60% on replica `db-replica-2`.', icon: Cpu, color: 'text-yellow-500' },
                 { type: 'Metric', level: 'ERROR', message: 'Slow query detected: SELECT * from `user_events`... running for 98s.', icon: Database, color: 'text-red-500' },
                 { type: 'Metric', level: 'CRITICAL', message: 'Active connections are at 99.1% of the configured limit.', icon: GitMerge, color: 'text-red-600' },
                 { type: 'Metric', level: 'CRITICAL', message: 'Replication lag between primary and replica `db-replica-2` is over 5 minutes.', icon: Clock, color: 'text-red-600' },
@@ -220,7 +220,7 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
              Splunk: [
                 { type: 'Log', level: 'WARN', message: 'Long running transaction detected on `user_profiles` table.', icon: Clock, color: 'text-yellow-500'},
                 { type: 'Log', level: 'ERROR', message: 'DEADLOCK DETECTED. Transaction has been rolled back.', icon: AlertCircle, color: 'text-red-500'},
-                { type: 'Log', level: 'ERROR', message: 'Max connection limit reached for user `app_user`.`, icon: LogIn, color: 'text-red-500'},
+                { type: 'Log', level: 'ERROR', message: 'Max connection limit reached for user `app_user`.', icon: LogIn, color: 'text-red-500'},
                 { type: 'Log', level: 'CRITICAL', message: 'Database primary `pg-master-1` is not responding to health checks.', icon: ServerCrash, color: 'text-red-600'},
              ]
         },
@@ -412,3 +412,5 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     </div>
   );
 }
+
+    
