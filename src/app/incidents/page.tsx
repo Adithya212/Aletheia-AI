@@ -19,17 +19,16 @@ export default function IncidentsPage() {
   }, [incidents, selectedIncidentId]);
 
   const activeIncidents = useMemo(() => {
-    // Filter out resolved incidents and then sort
+    // Filter out resolved and under verification incidents and then sort
     return incidents
-      .filter(inc => inc.automation_status !== 'Resolved')
+      .filter(inc => inc.automation_status !== 'Resolved' && inc.automation_status !== 'Under Verification')
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [incidents]);
 
-  const resolvedIncidents = useMemo(() => {
+  const verifyingIncidents = useMemo(() => {
     return incidents
-        .filter(inc => inc.automation_status === 'Resolved')
-        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-        .slice(0, 8); // Show last 8 resolved
+        .filter(inc => inc.automation_status === 'Under Verification')
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [incidents]);
   
   const handleCardClick = (incident: Incident) => {
@@ -55,14 +54,14 @@ export default function IncidentsPage() {
                 <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
               ))}
            </div>
-            {resolvedIncidents.length > 0 && (
+            {verifyingIncidents.length > 0 && (
                 <>
                     <Separator className="my-8" />
                     <div className="flex items-center justify-between">
-                        <h1 className="text-2xl font-bold">Recently Resolved</h1>
+                        <h1 className="text-2xl font-bold">Under Verification</h1>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {resolvedIncidents.map(incident => (
+                        {verifyingIncidents.map(incident => (
                             <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
                         ))}
                     </div>
