@@ -1,16 +1,52 @@
+
+"use client";
+
 import { Header } from '@/components/header';
-import { IncidentTable } from '@/components/dashboard/incident-table';
+import { IncidentCard } from '@/components/dashboard/incident-card';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
+import { initialIncidents } from '@/lib/data';
+import { getNewIncident } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import type { Incident } from '@/lib/types';
+import React, { useState, useEffect, useMemo } from 'react';
 
 export default function IncidentsPage() {
+  const [incidents, setIncidents] = useState<Incident[]>(initialIncidents);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const newIncident = await getNewIncident();
+      setIncidents((prev) => [newIncident, ...prev]);
+      toast({
+        title: "New Incident Detected",
+        description: `Incident ${newIncident.incident_id} for service ${newIncident.service}.`,
+      });
+    }, 30000); // New incident every 30 seconds
+
+    return () => clearInterval(interval);
+  }, [toast]);
+
+  const sortedIncidents = useMemo(() => {
+    return [...incidents].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }, [incidents]);
+
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
       <SidebarInset>
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
-           <IncidentTable title="Incident Management" description="Comprehensive list of all active and recent incidents." isPaginated={true} />
+           <div className="flex items-center justify-between">
+             <h1 className="text-2xl font-bold">Incident Management</h1>
+             {/* Add filtering/sorting controls here later */}
+           </div>
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {sortedIncidents.map(incident => (
+                <IncidentCard key={incident.incident_id} incident={incident} />
+              ))}
+           </div>
         </main>
       </SidebarInset>
     </div>
