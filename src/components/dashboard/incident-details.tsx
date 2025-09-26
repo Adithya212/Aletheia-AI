@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useTransition, useCallback } from 'react';
+import React, { useState, useTransition, useCallback, useMemo } from 'react';
 import type { Incident } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useIncidents } from '@/context/incidents-context';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import type { LucideIcon } from 'lucide-react';
+
 
 function ActionButtons({
   incident,
@@ -165,19 +167,56 @@ function ActionButtons({
   }
 }
 
-const correlatedAlerts = [
-    { source: 'Splunk', type: 'Log Error', severity: 'High', timestamp: '2m 15s ago', details: 'Log: "Failed to acquire lock on service thread"', icon: AlertCircle, color: 'text-red-500' },
-    { source: 'Datadog', type: 'CPU Utilization', severity: 'Critical', timestamp: '2m 30s ago', details: 'Metric: CPU_Usage, Value: 95.8', icon: Cpu, color: 'text-red-600' },
-    { source: 'Datadog', type: 'Service Latency', severity: 'Warning', timestamp: '3m 05s ago', details: 'Metric: API_Latency, Value: 1200ms', icon: Shield, color: 'text-orange-500' },
-    { source: 'Splunk', type: 'DB Query Warning', severity: 'Medium', timestamp: '4m 00s ago', details: 'Log: "Query running for >500ms"', icon: Database, color: 'text-yellow-500' },
-]
+type MockAlert = {
+    source: 'Splunk' | 'Datadog';
+    type: string;
+    severity: 'Critical' | 'High' | 'Warning' | 'Medium';
+    timestamp: string;
+    details: string;
+    icon: LucideIcon;
+    color: string;
+}
 
+function generateMockAlerts(service: string): MockAlert[] {
+    const baseTime = Date.now();
+    const alertTemplates = {
+        'payments-api': [
+            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'Log: "Failed to acquire lock on service thread"', icon: AlertCircle, color: 'text-red-500' },
+            { source: 'Datadog', type: 'CPU Utilization', severity: 'Critical', details: 'Metric: CPU_Usage, Value: 95.8%', icon: Cpu, color: 'text-red-600' },
+            { source: 'Datadog', type: 'Service Latency', severity: 'Warning', details: 'Metric: API_Latency, Value: 1200ms', icon: Shield, color: 'text-orange-500' },
+        ],
+        'auth-service': [
+            { source: 'Datadog', type: 'Memory Usage', severity: 'Critical', details: 'Metric: JVM_Heap, Value: 92.1%', icon: Cpu, color: 'text-red-600' },
+            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'Log: "OutOfMemoryError: Java heap space"', icon: AlertCircle, color: 'text-red-500' },
+            { source: 'Datadog', type: 'GC Pauses', severity: 'Warning', details: 'Metric: GC_Pause_Duration, Value: 850ms', icon: Shield, color: 'text-orange-500' },
+        ],
+        'database-cluster': [
+            { source: 'Splunk', type: 'DB Query Warning', severity: 'Warning', details: 'Log: "Query running for >500ms"', icon: Database, color: 'text-yellow-500' },
+            { source: 'Datadog', type: 'DB Connections', severity: 'High', details: 'Metric: Max_Connections, Value: 98%', icon: Database, color: 'text-red-500' },
+            { source: 'Datadog', type: 'Disk IO', severity: 'High', details: 'Metric: Disk_IO_Wait, Value: 80%', icon: Cpu, color: 'text-red-500' },
+        ],
+        'frontend-app': [
+            { source: 'Datadog', type: '5xx Error Rate', severity: 'Critical', details: 'Metric: HTTP_5xx_Rate, Value: 15.3%', icon: AlertCircle, color: 'text-red-600' },
+            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'Log: "upstream connect error or disconnect/reset"', icon: AlertCircle, color: 'text-red-500' },
+            { source: 'Datadog', type: 'Page Load Time', severity: 'Warning', details: 'Metric: p95_Load_Time, Value: 4.5s', icon: Shield, color: 'text-orange-500' },
+        ]
+    };
+
+    const templates = (alertTemplates[service as keyof typeof alertTemplates] || alertTemplates['frontend-app']).slice(0, 2 + Math.floor(Math.random() * 2));
+
+    return templates.map((template, index) => ({
+        ...template,
+        timestamp: `${2 + index * 2}m ${15 + Math.floor(Math.random() * 30)}s ago`,
+    })).sort((a,b) => b.timestamp.localeCompare(a.timestamp));
+}
 
 export function IncidentDetails({ incident: initialIncident }: { incident: Incident }) {
   const { incidents, activeIncidentId } = useIncidents();
   const [isPending] = useTransition();
 
   const incident = incidents.find(i => i.incident_id === initialIncident.incident_id) || initialIncident;
+  
+  const correlatedAlerts = useMemo(() => generateMockAlerts(incident.service), [incident.service]);
   
   return (
     <div className="space-y-6">
@@ -241,7 +280,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                     </AccordionTrigger>
                     <AccordionContent className="px-6 space-y-4">
                         <p className="text-sm text-muted-foreground italic">
-                            AI Narrative: &quot;These 4 alerts from Datadog & Splunk occurred within 2 minutes, all pointing to resource exhaustion on the `payments-api` service.&quot;
+                            AI Narrative: &quot;These {correlatedAlerts.length} alerts from various sources occurred within minutes, all pointing to resource exhaustion on the `{incident.service}` service.&quot;
                         </p>
                         <div className="space-y-3">
                             <TooltipProvider>
