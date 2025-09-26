@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import {
   Sidebar,
   SidebarHeader,
@@ -47,14 +48,18 @@ export function AppSidebar() {
         <SidebarMenu>
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <SidebarMenuButton
-                href={item.href}
-                isActive={pathname === item.href}
-                tooltip={item.label}
-              >
-                <item.icon />
-                <span>{item.label}</span>
-              </SidebarMenuButton>
+                <Link href={item.href} passHref>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={pathname === item.href}
+                        tooltip={item.label}
+                    >
+                        <>
+                            <item.icon />
+                            <span>{item.label}</span>
+                        </>
+                    </SidebarMenuButton>
+                </Link>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -63,13 +68,13 @@ export function AppSidebar() {
         <Separator className="my-2" />
         <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton href="#">
+                <SidebarMenuButton>
                     <CircleHelp />
                     <span>Help & Support</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
-                <SidebarMenuButton href="#">
+                <SidebarMenuButton>
                     <GitFork />
                     <span>Version 0.1.0</span>
                 </SidebarMenuButton>
