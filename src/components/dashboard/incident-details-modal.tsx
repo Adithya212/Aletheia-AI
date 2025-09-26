@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { IncidentDetails } from "./incident-details";
 import type { Incident } from "@/lib/types";
@@ -17,9 +18,12 @@ interface IncidentDetailsModalProps {
   incident: Incident;
   isOpen: boolean;
   onClose: () => void;
+  onIncidentUpdate: (incident: Incident) => void;
 }
 
-export function IncidentDetailsModal({ incident, isOpen, onClose }: IncidentDetailsModalProps) {
+export function IncidentDetailsModal({ incident, isOpen, onClose, onIncidentUpdate }: IncidentDetailsModalProps) {
+  if (!incident) return null;
+  
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl h-auto max-h-[90vh] flex flex-col">
@@ -33,7 +37,7 @@ export function IncidentDetailsModal({ incident, isOpen, onClose }: IncidentDeta
           </div>
         </DialogHeader>
         <div className="overflow-y-auto pr-6 -mr-6 flex-grow">
-            <IncidentDetails incident={incident} />
+            <IncidentDetails incident={incident} onIncidentUpdate={onIncidentUpdate} />
         </div>
       </DialogContent>
     </Dialog>

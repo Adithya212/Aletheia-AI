@@ -1,14 +1,14 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Header } from '@/components/header';
 import { IncidentCard } from '@/components/dashboard/incident-card';
 import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { getNewIncident } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import type { Incident } from '@/lib/types';
+import type { Incident, AutomationStatus } from '@/lib/types';
 import { IncidentDetailsModal } from '@/components/dashboard/incident-details-modal';
 
 export default function IncidentsPage() {
@@ -53,6 +53,18 @@ export default function IncidentsPage() {
   const handleModalClose = () => {
     setSelectedIncident(null);
   };
+  
+  const onIncidentUpdate = useCallback((updatedIncident: Incident) => {
+    setIncidents(prevIncidents => 
+      prevIncidents.map(inc => 
+        inc.incident_id === updatedIncident.incident_id ? updatedIncident : inc
+      )
+    );
+     if (selectedIncident && selectedIncident.incident_id === updatedIncident.incident_id) {
+      setSelectedIncident(updatedIncident);
+    }
+  }, [selectedIncident]);
+
 
   return (
     <div className="flex min-h-screen w-full">
@@ -75,6 +87,7 @@ export default function IncidentsPage() {
                 incident={selectedIncident} 
                 isOpen={!!selectedIncident}
                 onClose={handleModalClose}
+                onIncidentUpdate={onIncidentUpdate}
             />
         )}
       </SidebarInset>
