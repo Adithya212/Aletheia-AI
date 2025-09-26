@@ -291,7 +291,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
           <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2 text-blue-900 dark:text-blue-200">
                   <ShieldCheck className="h-5 w-5"/>
-                  SmartOps AI Diagnosis
+                  Aletheia AI Diagnosis
               </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">

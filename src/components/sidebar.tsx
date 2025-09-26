@@ -14,7 +14,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
-  LayoutDashboard,
   Bell,
   Wrench,
   BarChart,
@@ -23,7 +22,7 @@ import {
   GitFork,
   Home,
 } from "lucide-react";
-import { SmartOpsIcon } from "./icons";
+import { AletheiaAIIcon } from "./icons";
 import { Separator } from "./ui/separator";
 
 const menuItems = [
@@ -42,8 +41,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-            <SmartOpsIcon className="h-7 w-7 text-primary" />
-            {state === 'expanded' && <h1 className="text-xl font-bold">SmartOps</h1>}
+            <AletheiaAIIcon className="h-7 w-7 text-primary" />
+            {state === 'expanded' && <h1 className="text-xl font-bold">Aletheia AI</h1>}
         </div>
       </SidebarHeader>
       <SidebarContent>

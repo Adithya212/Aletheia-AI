@@ -10,6 +10,19 @@ export type AutomationStatus =
   | "Manual Investigation"
   | "Runbook Failed";
 
+export const allStatuses: AutomationStatus[] = [
+  "Pending Correlation",
+  "Correlating",
+  "Awaiting Approval",
+  "Approval Granted",
+  "Runbook Executing",
+  "Resolution Applied",
+  "Under Verification",
+  "Resolved",
+  "Manual Investigation",
+  "Runbook Failed"
+];
+
 export type ActionHistoryItem = {
   action: string;
   timestamp: string;

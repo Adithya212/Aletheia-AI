@@ -7,7 +7,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { IncidentsProvider } from '@/context/incidents-context';
 
 export const metadata: Metadata = {
-  title: 'SmartOps Agent',
+  title: 'Aletheia AI',
   description: 'AI-Powered Incident Management',
 };
 
