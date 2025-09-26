@@ -7,6 +7,7 @@ import { IncidentCorrelationGraph } from '@/components/dashboard/incident-correl
 import { RunbookStatus } from '@/components/dashboard/runbook-status';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Calendar } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 function IncidentHeatmapPlaceholder() {
   return (
@@ -38,8 +39,14 @@ export default function DashboardPage() {
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
           <StatsGrid />
           <div className="grid gap-4 md:gap-8 grid-cols-1 lg:grid-cols-5">
-             <div className="lg:col-span-3">
+             <div className="lg:col-span-3 flex flex-col gap-4 md:gap-8">
                 <IncidentTable title="Live Incidents" description="Top 5 highest severity incidents requiring attention." isPaginated={false} />
+                <IncidentTable 
+                  title="Incidents Under Verification" 
+                  description="Recently resolved incidents pending final confirmation." 
+                  statusFilter="Under Verification"
+                  isPaginated={false} 
+                />
              </div>
              <div className="lg:col-span-2 grid auto-rows-max gap-4 md:gap-8">
                 <IncidentCorrelationGraph />

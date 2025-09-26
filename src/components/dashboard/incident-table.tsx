@@ -25,12 +25,22 @@ import {
 } from "lucide-react";
 import React, { useMemo } from "react";
 import { StatusBadge } from "./status-badge";
-import { cn } from "@/lib/utils";
+import type { AutomationStatus } from "@/lib/types";
 import Link from 'next/link';
 import { useRouter } from "next/navigation";
 
 
-export function IncidentTable({ title = "Live Incidents", description = "Top 5 highest severity incidents requiring attention." }: { title?: string, description?: string }) {
+export function IncidentTable({ 
+    title = "Live Incidents", 
+    description = "Top 5 highest severity incidents requiring attention.", 
+    statusFilter,
+    isPaginated = true,
+}: { 
+    title?: string, 
+    description?: string, 
+    statusFilter?: AutomationStatus,
+    isPaginated?: boolean,
+}) {
   const { incidents, setSelectedIncidentId } = useIncidents();
   const router = useRouter();
 
@@ -39,12 +49,22 @@ export function IncidentTable({ title = "Live Incidents", description = "Top 5 h
     router.push('/incidents');
   };
   
-  const highPriorityIncidents = useMemo(() => {
-    return incidents
-      .filter(inc => (inc.priority === 1 || inc.priority === 2) && inc.automation_status !== 'Resolution Applied')
+  const filteredIncidents = useMemo(() => {
+    let filtered = incidents;
+    if (statusFilter) {
+        filtered = incidents.filter(inc => inc.automation_status === statusFilter)
+    } else {
+        // Default filter for the main "Live Incidents" table
+        filtered = incidents.filter(inc => 
+            inc.automation_status !== 'Resolved' && 
+            inc.automation_status !== 'Under Verification'
+        );
+    }
+    
+    return filtered
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-      .slice(0, 5);
-  }, [incidents]);
+      .slice(0, isPaginated ? undefined : 5);
+  }, [incidents, statusFilter, isPaginated]);
 
   return (
     <Card className="shadow-lg h-full">
@@ -74,7 +94,7 @@ export function IncidentTable({ title = "Live Incidents", description = "Top 5 h
               </TableRow>
             </TableHeader>
             <TableBody>
-              {highPriorityIncidents.map((incident) => (
+              {filteredIncidents.length > 0 ? filteredIncidents.map((incident) => (
                 <TableRow
                   key={incident.incident_id}
                   className="transition-colors cursor-pointer"
@@ -94,7 +114,13 @@ export function IncidentTable({ title = "Live Incidents", description = "Top 5 h
                     <StatusBadge status={incident.automation_status} />
                   </TableCell>
                 </TableRow>
-              ))}
+              )) : (
+                <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                        No incidents to display.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>

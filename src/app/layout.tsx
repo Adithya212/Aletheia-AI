@@ -27,11 +27,11 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased', 'min-h-screen bg-background')}>
-        <IncidentsProvider>
-          <SidebarProvider>
+        <SidebarProvider>
+          <IncidentsProvider>
             {children}
-          </SidebarProvider>
-        </IncidentsProvider>
+          </IncidentsProvider>
+        </SidebarProvider>
         <Toaster />
       </body>
     </html>
