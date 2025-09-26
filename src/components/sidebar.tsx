@@ -26,7 +26,7 @@ import { AletheiaAIIcon } from "./icons";
 import { Separator } from "./ui/separator";
 
 const menuItems = [
-    { icon: Home, label: "Home", href: "/" },
+    { icon: Home, label: "Home", href: "/home" },
     { icon: Bell, label: "Incident Management", href: "/incidents" },
     { icon: Wrench, label: "Automation", href: "/automation" },
     { icon: BarChart, label: "Analytics", href: "/analytics" },

@@ -1,15 +1,32 @@
 
-"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Header } from '@/components/header';
+import { IncidentTable } from '@/components/dashboard/incident-table';
+import { AppSidebar } from '@/components/sidebar';
+import { SidebarInset } from '@/components/ui/sidebar';
+import { StatsGrid } from '@/components/dashboard/stats-grid';
 
-export default function RedirectToHome() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace('/');
-  }, [router]);
-
-  return null;
+export default function DashboardPage() {
+  return (
+    <div className="flex min-h-screen w-full">
+      <AppSidebar />
+      <SidebarInset>
+        <Header />
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
+          <StatsGrid />
+          <div className="grid gap-4 md:gap-8 grid-cols-1">
+             <div className="flex flex-col gap-4 md:gap-8">
+                <IncidentTable title="Live Incidents" description="Incidents requiring immediate attention." isPaginated={false} />
+                <IncidentTable 
+                  title="Incidents Under Verification" 
+                  description="Recently resolved incidents pending final confirmation." 
+                  statusFilter="Under Verification"
+                  isPaginated={false} 
+                />
+             </div>
+          </div>
+        </main>
+      </SidebarInset>
+    </div>
+  );
 }
