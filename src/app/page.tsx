@@ -1,20 +1,21 @@
 
 "use client";
 
-import { useEffect } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { AletheiaAIIcon } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 
 export default function LandingPage() {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
+  const handleNavigation = () => {
+    startTransition(() => {
       router.push('/home');
-    }, 3000); // 3-second delay before redirecting
-
-    return () => clearTimeout(timer);
-  }, [router]);
+    });
+  };
 
   return (
     <div className="flex h-screen w-full flex-col items-center justify-center bg-background">
@@ -27,6 +28,24 @@ export default function LandingPage() {
             <p className="mt-4 text-lg font-semibold text-muted-foreground">
                 Redefining uptime: Zero toil, full automation, continuous stability.
             </p>
+        </div>
+        <div className="mt-6 flex flex-col sm:flex-row gap-4">
+            <Button 
+                size="lg"
+                onClick={handleNavigation}
+                disabled={isPending}
+            >
+                {isPending && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+                Get Started
+            </Button>
+            <Button 
+                size="lg" 
+                variant="outline"
+                onClick={handleNavigation}
+                disabled={isPending}
+            >
+                Login or Signup
+            </Button>
         </div>
       </div>
     </div>
