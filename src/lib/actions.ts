@@ -1,3 +1,4 @@
+
 'use server';
 
 import { suggestRootCause } from '@/ai/flows/suggest-root-cause';
@@ -11,6 +12,23 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const BASE_URL = process.env.NODE_ENV === 'production' 
   ? 'https://your-production-url.com' // Replace with your actual production URL
   : 'http://localhost:9002'; // Next.js dev server port
+
+async function logAuditEvent(eventType: 'DENIAL' | 'FAILURE', incidentId: string, fixAction: string | null) {
+    try {
+        await fetch(`${BASE_URL}/api/audit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                eventType,
+                incidentId,
+                fixAction,
+                timestamp: new Date().toISOString()
+            }),
+        });
+    } catch (error) {
+        console.error(`Failed to log audit event for incident ${incidentId}:`, error);
+    }
+}
 
 export async function getNewIncident(): Promise<Incident> {
   try {
@@ -171,13 +189,15 @@ export async function executeFix(incidentId: string, fixAction: string): Promise
       details: "Automated fix failed during execution."
     };
     await updateServiceNow(incidentId, "In Progress", action.details);
+    // Log the failure event
+    await logAuditEvent('FAILURE', incidentId, fixAction);
   }
 
   revalidatePath('/');
   return { success, message, action_history: [action] };
 }
 
-export async function escalateForManualInvestigation(incidentId: string): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
+export async function escalateForManualInvestigation(incidentId: string, deniedFix: string | null): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
   console.log(`Escalating incident ${incidentId} for manual investigation.`);
   await sleep(500); // Simulate API call to update status
 
@@ -188,6 +208,9 @@ export async function escalateForManualInvestigation(incidentId: string): Promis
   };
 
   await updateServiceNow(incidentId, "In Progress", action.details);
+  
+  // Log the denial event
+  await logAuditEvent('DENIAL', incidentId, deniedFix);
   
   revalidatePath('/');
   return { success: true, message: `Incident ${incidentId} escalated.`, action_history: [action] };
@@ -209,3 +232,5 @@ export async function resolveIncident(incidentId: string): Promise<{ success: bo
   revalidatePath('/');
   return { success: true, message: `Incident ${incidentId} has been resolved.`, action_history: [action] };
 }
+
+    

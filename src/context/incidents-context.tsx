@@ -116,7 +116,7 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
   const handleDeny = useCallback(
     (incident: Incident, callback?: () => void) => {
       handleAction(incident.incident_id, async () => {
-        const result = await escalateForManualInvestigation(incident.incident_id);
+        const result = await escalateForManualInvestigation(incident.incident_id, incident.suggested_fix);
         updateIncidentStatus(incident.incident_id, "Manual Investigation", { action_history: result.action_history });
         return result;
       }, callback);
@@ -159,3 +159,5 @@ export function useIncidents() {
   }
   return context;
 }
+
+    
