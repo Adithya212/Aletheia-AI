@@ -8,7 +8,7 @@ import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import type { Incident, AutomationStatus } from '@/lib/types';
 import { IncidentDetailsModal } from '@/components/dashboard/incident-details-modal';
-import { useIncidents } from '@/context/incidents-context';
+import { useIncidents, IncidentsProvider } from '@/context/incidents-context';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import {
@@ -22,7 +22,8 @@ import { Search } from 'lucide-react';
 import { allStatuses } from '@/lib/types';
 import withAuth from '@/components/with-auth';
 
-function IncidentsPage() {
+
+function IncidentsPageContent() {
   const { incidents, selectedIncidentId, setSelectedIncidentId } = useIncidents();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<AutomationStatus | 'all'>('all');
@@ -105,6 +106,15 @@ function IncidentsPage() {
       </SidebarInset>
     </div>
   );
+}
+
+
+function IncidentsPage() {
+  return (
+    <IncidentsProvider>
+      <IncidentsPageContent />
+    </IncidentsProvider>
+  )
 }
 
 export default withAuth(IncidentsPage);
