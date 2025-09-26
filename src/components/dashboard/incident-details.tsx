@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2 } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -31,7 +31,7 @@ function ActionButtons({
   incident: Incident;
   isPending: boolean;
 }) {
-  const { handleApprove, handleDeny } = useIncidents();
+  const { handleApprove, handleDeny, handleCorrelate } = useIncidents();
   const { toast } = useToast();
 
   const onApprove = () => {
@@ -64,13 +64,30 @@ function ActionButtons({
     })
   }
 
-  const isActionable = incident.automation_status === "Awaiting Approval";
+  const onCorrelate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleCorrelate(incident, () => {
+       toast({
+          title: "Correlation Complete",
+          description: `AI has suggested a fix for ${incident.incident_id}.`,
+        });
+    });
+  }
+
+  const isActionable = incident.automation_status === "Awaiting Approval" || incident.automation_status === 'Pending Correlation';
 
   if (isPending && isActionable) {
     return <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />;
   }
   
   switch (incident.automation_status) {
+    case "Pending Correlation":
+      return (
+        <Button onClick={onCorrelate} className="w-full" disabled={isPending}>
+          <Sparkles className="mr-2 h-4 w-4" />
+          Correlate with AI
+        </Button>
+      );
     case "Awaiting Approval":
       return (
         <AlertDialog>
@@ -137,7 +154,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
           <CardContent className="space-y-6">
              <div>
                 <h4 className="font-semibold text-sm">Root Cause Hypothesis</h4>
-                <p className="text-muted-foreground mt-1">{incident.initial_hypothesis || "Not available"}</p>
+                <p className="text-muted-foreground mt-1">{incident.initial_hypothesis || "Awaiting AI correlation..."}</p>
              </div>
              
              {incident.confidence_score !== null && (
@@ -150,10 +167,12 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
               </div>
              )}
 
-             <div>
-                <h4 className="font-semibold text-sm">Suggested Fix</h4>
-                <p className="text-sm text-muted-foreground font-mono bg-blue-100/50 dark:bg-blue-900/30 p-2 rounded-md mt-1">{incident.suggested_fix || "Not available"}</p>
-             </div>
+             {incident.suggested_fix && (
+                <div>
+                    <h4 className="font-semibold text-sm">Suggested Fix</h4>
+                    <p className="text-sm text-muted-foreground font-mono bg-blue-100/50 dark:bg-blue-900/30 p-2 rounded-md mt-1">{incident.suggested_fix}</p>
+                </div>
+              )}
 
              <ActionButtons 
                 incident={incident}
