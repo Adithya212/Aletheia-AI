@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -177,32 +177,33 @@ type MockAlert = {
     color: string;
 }
 
-function generateMockAlerts(service: string): MockAlert[] {
-    const baseTime = Date.now();
+function generateMockAlerts(incident: Incident): MockAlert[] {
+    const { service, description } = incident;
+
     const alertTemplates = {
         'payments-api': [
-            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'Log: "Failed to acquire lock on service thread"', icon: AlertCircle, color: 'text-red-500' },
-            { source: 'Datadog', type: 'CPU Utilization', severity: 'Critical', details: 'Metric: CPU_Usage, Value: 95.8%', icon: Cpu, color: 'text-red-600' },
-            { source: 'Datadog', type: 'Service Latency', severity: 'Warning', details: 'Metric: API_Latency, Value: 1200ms', icon: Shield, color: 'text-orange-500' },
+            { source: 'Datadog', type: 'API Latency', severity: 'Warning', details: 'p99 Latency for /v1/charge is over 800ms.', icon: Clock, color: 'text-orange-500' },
+            { source: 'Splunk', type: 'Log Pattern', severity: 'High', details: 'High rate of "Failed to acquire lock on payment_processor_x" logs.', icon: AlertCircle, color: 'text-red-500' },
+            { source: 'Datadog', type: 'CPU Utilization', severity: 'Critical', details: 'Host `payments-api-prod-3` CPU is at 98.2% saturation.', icon: Cpu, color: 'text-red-600' },
         ],
         'auth-service': [
-            { source: 'Datadog', type: 'Memory Usage', severity: 'Critical', details: 'Metric: JVM_Heap, Value: 92.1%', icon: Cpu, color: 'text-red-600' },
-            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'Log: "OutOfMemoryError: Java heap space"', icon: AlertCircle, color: 'text-red-500' },
-            { source: 'Datadog', type: 'GC Pauses', severity: 'Warning', details: 'Metric: GC_Pause_Duration, Value: 850ms', icon: Shield, color: 'text-orange-500' },
+            { source: 'Datadog', type: 'GC Pauses', severity: 'Warning', details: 'JVM garbage collection pause times are exceeding 1s.', icon: Clock, color: 'text-orange-500' },
+            { source: 'Datadog', type: 'Memory Usage', severity: 'High', details: 'JVM heap usage has been over 85% for 15 minutes.', icon: MemoryStick, color: 'text-red-500' },
+            { source: 'Splunk', type: 'Log Error', severity: 'Critical', details: 'Fatal "OutOfMemoryError: Java heap space" detected.', icon: ServerCrash, color: 'text-red-600' },
         ],
         'database-cluster': [
-            { source: 'Splunk', type: 'DB Query Warning', severity: 'Warning', details: 'Log: "Query running for >500ms"', icon: Database, color: 'text-yellow-500' },
-            { source: 'Datadog', type: 'DB Connections', severity: 'High', details: 'Metric: Max_Connections, Value: 98%', icon: Database, color: 'text-red-500' },
-            { source: 'Datadog', type: 'Disk IO', severity: 'High', details: 'Metric: Disk_IO_Wait, Value: 80%', icon: Cpu, color: 'text-red-500' },
+            { source: 'Datadog', type: 'Disk IO', severity: 'Warning', details: 'Disk I/O wait time is above 60% on replica `db-replica-2`.', icon: Cpu, color: 'text-yellow-500' },
+            { source: 'Splunk', type: 'DB Query Warning', severity: 'High', details: 'Slow query detected: SELECT * from `user_events`... running for 98s.', icon: Database, color: 'text-red-500' },
+            { source: 'Datadog', type: 'DB Connections', severity: 'Critical', details: 'Active connections are at 99.1% of the configured limit.', icon: GitMerge, color: 'text-red-600' },
         ],
         'frontend-app': [
-            { source: 'Datadog', type: '5xx Error Rate', severity: 'Critical', details: 'Metric: HTTP_5xx_Rate, Value: 15.3%', icon: AlertCircle, color: 'text-red-600' },
-            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'Log: "upstream connect error or disconnect/reset"', icon: AlertCircle, color: 'text-red-500' },
-            { source: 'Datadog', type: 'Page Load Time', severity: 'Warning', details: 'Metric: p95_Load_Time, Value: 4.5s', icon: Shield, color: 'text-orange-500' },
+            { source: 'Datadog', type: 'Page Load Time', severity: 'Warning', details: 'p95 page load time for `/checkout` is over 3.5s.', icon: Clock, color: 'text-orange-500' },
+            { source: 'Splunk', type: 'Log Error', severity: 'High', details: 'High rate of "upstream connect error or disconnect/reset" to `payments-api`', icon: AlertCircle, color: 'text-red-500' },
+            { source: 'Datadog', type: '5xx Error Rate', severity: 'Critical', details: 'HTTP 503 error rate from ELB is over 10%.', icon: ServerCrash, color: 'text-red-600' },
         ]
     };
 
-    const templates = (alertTemplates[service as keyof typeof alertTemplates] || alertTemplates['frontend-app']).slice(0, 2 + Math.floor(Math.random() * 2));
+    const templates = (alertTemplates[service as keyof typeof alertTemplates] || alertTemplates['frontend-app']);
 
     return templates.map((template, index) => ({
         ...template,
@@ -216,7 +217,7 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
 
   const incident = incidents.find(i => i.incident_id === initialIncident.incident_id) || initialIncident;
   
-  const correlatedAlerts = useMemo(() => generateMockAlerts(incident.service), [incident.service]);
+  const correlatedAlerts = useMemo(() => generateMockAlerts(incident), [incident]);
   
   return (
     <div className="space-y-6">
