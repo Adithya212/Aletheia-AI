@@ -1,3 +1,4 @@
+
 import { Header } from '@/components/header';
 import { IncidentTable } from '@/components/dashboard/incident-table';
 import { AppSidebar } from '@/components/sidebar';
@@ -39,7 +40,7 @@ export default function DashboardPage() {
           <StatsGrid />
           <div className="grid gap-4 md:gap-8 grid-cols-1">
              <div className="flex flex-col gap-4 md:gap-8">
-                <IncidentTable title="Live Incidents" description="Top 5 highest severity incidents requiring attention." isPaginated={false} />
+                <IncidentTable title="Live Incidents" description="Incidents requiring immediate attention." isPaginated={false} />
                 <IncidentTable 
                   title="Incidents Under Verification" 
                   description="Recently resolved incidents pending final confirmation." 

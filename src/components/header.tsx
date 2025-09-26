@@ -1,3 +1,4 @@
+
 import { AletheiaAIIcon } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -11,19 +12,6 @@ export function Header() {
       <div className="flex items-center gap-2">
         <SidebarTrigger className="md:hidden"/>
       </div>
-
-       <div className="flex w-full items-center gap-4">
-          <form className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search incidents..."
-                className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px]"
-              />
-            </div>
-          </form>
-        </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <Button variant="ghost" size="icon">

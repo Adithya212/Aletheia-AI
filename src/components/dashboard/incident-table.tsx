@@ -28,11 +28,12 @@ import { StatusBadge } from "./status-badge";
 import type { AutomationStatus } from "@/lib/types";
 import Link from 'next/link';
 import { useRouter } from "next/navigation";
+import { cn, getPriorityText, timeSince } from "@/lib/utils";
 
 
 export function IncidentTable({ 
     title = "Live Incidents", 
-    description = "Top 5 highest severity incidents requiring attention.", 
+    description, 
     statusFilter,
     isPaginated = true,
 }: { 
@@ -71,9 +72,7 @@ export function IncidentTable({
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle>{title}</CardTitle>
-          <CardDescription>
-            {description}
-          </CardDescription>
+          {description && <CardDescription>{description}</CardDescription>}
         </div>
         <Button asChild variant="outline" size="sm">
             <Link href="/incidents">
@@ -87,7 +86,7 @@ export function IncidentTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[120px]">Incident ID</TableHead>
+                <TableHead className="w-[150px]">Incident ID</TableHead>
                 <TableHead>Service</TableHead>
                 <TableHead>Hypothesis</TableHead>
                 <TableHead>Status</TableHead>
@@ -100,8 +99,14 @@ export function IncidentTable({
                   className="transition-colors cursor-pointer"
                   onClick={() => handleRowClick(incident.incident_id)}
                 >
-                  <TableCell className="font-medium">
+                  <TableCell>
                       <div className="font-medium">{incident.incident_id}</div>
+                      <div className="text-xs text-muted-foreground">{timeSince(new Date(incident.timestamp))}</div>
+                       <div className={cn("text-xs font-bold", 
+                            incident.priority === 1 ? 'text-red-500' :
+                            incident.priority === 2 ? 'text-orange-500' :
+                            'text-yellow-500'
+                        )}>{getPriorityText(incident.priority)}</div>
                   </TableCell>
                   <TableCell>{incident.service}</TableCell>
                   <TableCell className="max-w-xs truncate">
