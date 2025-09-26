@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from 'next/navigation';
 import {
   Sidebar,
   SidebarHeader,
@@ -23,15 +24,17 @@ import { SmartOpsIcon } from "./icons";
 import { Separator } from "./ui/separator";
 
 const menuItems = [
-    { icon: LayoutDashboard, label: "Dashboard", href: "#" },
-    { icon: Bell, label: "Incident Management", href: "#", badge: "3" },
-    { icon: Wrench, label: "Automation", href: "#" },
-    { icon: BarChart, label: "Analytics", href: "#" },
-    { icon: Settings, label: "Settings", href: "#" },
+    { icon: LayoutDashboard, label: "Dashboard", href: "/" },
+    { icon: Bell, label: "Incidents", href: "/incidents" },
+    { icon: Wrench, label: "Automation", href: "/automation" },
+    { icon: BarChart, label: "Analytics", href: "/analytics" },
+    { icon: Settings, label: "Settings", href: "/settings" },
 ]
 
 export function AppSidebar() {
   const { state } = useSidebar();
+  const pathname = usePathname();
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -46,7 +49,7 @@ export function AppSidebar() {
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 href={item.href}
-                isActive={item.label === "Dashboard"}
+                isActive={pathname === item.href}
                 tooltip={item.label}
               >
                 <item.icon />
