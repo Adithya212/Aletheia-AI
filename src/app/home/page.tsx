@@ -122,7 +122,7 @@ export default function LandingPage() {
                         </div>
                         <div className="text-center delay-400">
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-                                Transforming Operations: Zero toil, full automation, seamless stability
+                                Transforming Operations: Zero toil, seamless automation
                             </h1>
                             <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl font-semibold text-muted-foreground">
                                 Unlock measurable business growth with AI-powered automation that eliminates downtime and reduces operational costs.
@@ -354,6 +354,8 @@ function CheckCircleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
+
+    
 
     
 
