@@ -262,6 +262,8 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
   
   const { source, alerts: correlatedAlerts, narrative } = useMemo(() => generateMockAlerts(incident), [incident]);
   
+  const showCorrelation = incident.automation_status !== 'Pending Correlation' && incident.automation_status !== 'Correlating';
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
@@ -313,42 +315,44 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                 </CardContent>
             </Card>
             
-             <Card>
-                <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
-                <AccordionItem value="item-1">
-                    <AccordionTrigger className="px-6">
-                        <div className="flex items-center gap-2">
-                            <GitMerge className="h-4 w-4"/>
-                            <span className="font-semibold text-base">Alert Correlation ({source})</span>
-                        </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="px-6 space-y-4">
-                        <p className="text-sm text-muted-foreground italic">
-                           AI Narrative: &quot;{narrative}&quot;
-                        </p>
-                        <div className="space-y-3 font-mono text-xs bg-slate-100 dark:bg-slate-900 p-4 rounded-md">
-                            <TooltipProvider>
-                                {correlatedAlerts.map(alert => (
-                                <Tooltip key={alert.message}>
-                                    <TooltipTrigger asChild>
-                                        <div className="flex items-start gap-3 cursor-default">
-                                            <span className='text-muted-foreground w-20 shrink-0'>{alert.timestamp}</span>
-                                            <alert.icon className={`h-4 w-4 shrink-0 mt-0.5 ${alert.color}`} />
-                                            <span className={`font-semibold w-16 shrink-0 ${alert.color}`}>{alert.level}</span>
-                                            <span className="text-muted-foreground">{alert.message}</span>
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>{alert.source}: {alert.type}</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                                ))}
-                            </TooltipProvider>
-                        </div>
-                    </AccordionContent>
-                </AccordionItem>
-                </Accordion>
-            </Card>
+            {showCorrelation && (
+                <Card>
+                    <Accordion type="single" collapsible className="w-full" defaultValue='item-1'>
+                    <AccordionItem value="item-1">
+                        <AccordionTrigger className="px-6">
+                            <div className="flex items-center gap-2">
+                                <GitMerge className="h-4 w-4"/>
+                                <span className="font-semibold text-base">Alert Correlation ({source})</span>
+                            </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="px-6 space-y-4">
+                            <p className="text-sm text-muted-foreground italic">
+                               AI Narrative: &quot;{narrative}&quot;
+                            </p>
+                            <div className="space-y-3 font-mono text-xs bg-slate-100 dark:bg-slate-900 p-4 rounded-md">
+                                <TooltipProvider>
+                                    {correlatedAlerts.map(alert => (
+                                    <Tooltip key={alert.message}>
+                                        <TooltipTrigger asChild>
+                                            <div className="flex items-start gap-3 cursor-default">
+                                                <span className='text-muted-foreground w-20 shrink-0'>{alert.timestamp}</span>
+                                                <alert.icon className={`h-4 w-4 shrink-0 mt-0.5 ${alert.color}`} />
+                                                <span className={`font-semibold w-16 shrink-0 ${alert.color}`}>{alert.level}</span>
+                                                <span className="text-muted-foreground">{alert.message}</span>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{alert.source}: {alert.type}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                    ))}
+                                </TooltipProvider>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                    </Accordion>
+                </Card>
+            )}
 
             {incident.action_history && incident.action_history.length > 0 && (
                 <Card>
@@ -417,5 +421,3 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     </div>
   );
 }
-
-    
