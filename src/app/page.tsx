@@ -32,19 +32,11 @@ export default function LandingPage() {
         <div className="mt-6 flex flex-col sm:flex-row gap-4">
             <Button 
                 size="lg"
-                onClick={() => handleNavigation('/signup')}
+                onClick={() => handleNavigation('/login')}
                 disabled={isPending}
             >
                 {isPending && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                 Get Started
-            </Button>
-            <Button 
-                size="lg" 
-                variant="outline"
-                onClick={() => handleNavigation('/login')}
-                disabled={isPending}
-            >
-                Login
             </Button>
         </div>
       </div>
