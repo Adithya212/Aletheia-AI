@@ -2,7 +2,7 @@
 'use server';
 
 /**
- * @fileOverview Suggests a likely root cause for a new incident based on historical data.
+ * @fileOverview Suggests a likely root cause and fix for a new incident based on historical data.
  *
  * - suggestRootCause - A function that handles the root cause suggestion process.
  * - SuggestRootCauseInput - The input type for the suggestRootCause function.
@@ -21,13 +21,13 @@ const SuggestRootCauseInputSchema = z.object({
 export type SuggestRootCauseInput = z.infer<typeof SuggestRootCauseInputSchema>;
 
 const SuggestRootCauseOutputSchema = z.object({
-  suggestedRootCause: z
+  suggestedFix: z
     .string()
-    .describe('The suggested root cause for the incident.'),
+    .describe('The suggested actionable fix for the incident, derived from historical data.'),
   confidenceScore: z
     .number()
     .describe(
-      'The confidence score (0-1) for the suggested root cause.  Higher is better.'
+      'The confidence score (0-1) for the suggested fix.  Higher is better.'
     ),
   reasoning: z
     .string()
@@ -45,13 +45,13 @@ const prompt = ai.definePrompt({
   name: 'suggestRootCausePrompt',
   input: {schema: SuggestRootCauseInputSchema},
   output: {schema: SuggestRootCauseOutputSchema},
-  prompt: `You are an expert IT operator tasked with determining the root cause of incidents.
+  prompt: `You are an expert IT operator tasked with determining the root cause of incidents and proposing a fix.
 
 You are given the raw log and alert data for a new incident, and a list of historical incidents with their proven fixes.
 
 Your task is to:
 1. Analyze the raw log data for the new incident to determine the most likely root cause.
-2. Find the most appropriate fix by looking at the historical incidents. Match the problem type from the new incident to the problem type in a historical incident, and select that fix.
+2. Find the most appropriate **fix** by looking at the historical incidents. Match the problem type from the new incident to the problem type in a historical incident, and select that incident's fix as the 'suggestedFix'.
 3. Generate a 'confidenceScore' (0-1) indicating how confident you are in this suggestion. Base this on how well the new incident's logs match the problem description of the historical incident.
 4. Construct a 'reasoning' statement based on your analysis of the new incident's log data. Use one of the following templates, filling in the placeholders.
 

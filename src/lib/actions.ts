@@ -116,7 +116,7 @@ export async function runCorrelation(incident: Incident): Promise<{
     });
 
     // Find the matched incident to get the link
-    const matchedIncident = historicalIncidents.find(inc => result.suggestedRootCause.includes(inc.human_approved_fix || ''));
+    const matchedIncident = historicalIncidents.find(inc => result.suggestedFix.includes(inc.human_approved_fix || ''));
 
     const newAction: ActionHistoryItem = {
         action: "AI Correlation",
@@ -129,7 +129,7 @@ export async function runCorrelation(incident: Incident): Promise<{
 
     return {
       initial_hypothesis: result.reasoning,
-      suggested_fix: result.suggestedRootCause,
+      suggested_fix: result.suggestedFix,
       confidence_score: result.confidenceScore,
       resolution_history_link: matchedIncident ? `/incident/${matchedIncident.incident_id}` : '#',
       action_history: [newAction]
