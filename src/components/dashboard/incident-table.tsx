@@ -43,7 +43,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
-import { useState, useTransition, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useTransition, useEffect, useMemo, useCallback } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { StatusBadge } from "./status-badge";
 import { IncidentDetails } from "./incident-details";
@@ -278,9 +278,8 @@ export function IncidentTable() {
             </TableHeader>
             <TableBody>
               {sortedIncidents.map((incident) => (
-                <>
+                <React.Fragment key={incident.incident_id}>
                 <TableRow
-                  key={incident.incident_id}
                   className={cn("transition-colors", isPending && activeIncidentId === incident.incident_id ? "opacity-50" : "")}
                   onClick={() => toggleExpand(incident.incident_id)}
                 >
@@ -332,7 +331,7 @@ export function IncidentTable() {
                         </TableCell>
                     </TableRow>
                 )}
-                </>
+                </React.Fragment>
               ))}
             </TableBody>
           </Table>
