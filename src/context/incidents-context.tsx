@@ -56,12 +56,23 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
             if (incidentCount === 1) {
                 // This is the default, no changes needed. It will go to "Pending Correlation".
             } 
-            // Second incident: Hypothesis flow
+            // Second incident: Hypothesis flow (compulsory)
             else if (incidentCount === 2) {
                 newIncident.automation_status = "Manual Investigation";
                 newIncident.initial_hypothesis = "The high rate of 503 errors from the payments-api, combined with logs showing timeouts to the external Stripe gateway, suggests a recent change or an external outage is the root cause.";
                 newIncident.suggested_fix = "1. Check Stripe's official status page for any ongoing incidents. 2. Review recent commits to the payments-api service for changes related to Stripe integration. 3. Escalate to the on-call engineer for the payments team to verify API credentials and connectivity.";
-                newIncident.confidence_score = 0.85; // Provide a confidence score, but it won't be displayed in the UI for this state.
+                newIncident.confidence_score = 0.85; // This won't be displayed for Manual Investigation, but good to have
+            }
+            // Subsequent incidents: Randomize between runbook and hypothesis
+            else {
+                // 70% chance for a runbook scenario, 30% for hypothesis
+                if (Math.random() < 0.3) { // Hypothesis Scenario
+                    newIncident.automation_status = "Manual Investigation";
+                    newIncident.initial_hypothesis = "A sudden increase in '404 Not Found' errors for critical static assets suggests a misconfiguration in the CDN or a faulty deployment that removed necessary files.";
+                    newIncident.suggested_fix = "1. Verify the asset paths in the latest deployment. 2. Check the CDN configuration for any new rules that might be blocking access. 3. Consider rolling back the most recent frontend deployment.";
+                    newIncident.confidence_score = 0.78;
+                }
+                // Else, it defaults to the standard Runbook Scenario ("Pending Correlation")
             }
 
             newIncidents.push(newIncident);
@@ -173,20 +184,22 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
       [handleAction, updateIncidentStatus]
   );
 
+  const value = {
+    incidents,
+    setIncidents,
+    activeIncidentId,
+    selectedIncidentId,
+    setSelectedIncidentId,
+    createIncidentsFromLogs,
+    isCreatingIncidents,
+    handleCorrelate,
+    handleApprove,
+    handleDeny,
+    handleResolve,
+  };
+
   return (
-    <IncidentsContext.Provider value={{ 
-        incidents, 
-        setIncidents, 
-        activeIncidentId, 
-        selectedIncidentId,
-        setSelectedIncidentId,
-        createIncidentsFromLogs,
-        isCreatingIncidents,
-        handleCorrelate,
-        handleApprove,
-        handleDeny,
-        handleResolve
-    }}>
+    <IncidentsContext.Provider value={value}>
       {children}
     </IncidentsContext.Provider>
   );
