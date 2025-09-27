@@ -131,7 +131,7 @@ export default function LandingPage() {
                         </div>
                         <div className="text-center delay-400">
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-                                Redefining IT Resilience <br className="hidden sm:inline" />
+                                Redefining IT Resilience<br className="hidden sm:inline" />
                                 <span className="relative inline-block h-20 w-full overflow-hidden">
                                 {animatedPunchlines.map((punchline, index) => (
                                     <span
@@ -183,7 +183,7 @@ export default function LandingPage() {
             <section id="benefits" className="py-20 lg:py-28 bg-muted/40">
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
-                         <h2 className="text-3xl lg:text-4xl font-bold text-primary">What SmartOps Delivers to Your Business</h2>
+                         <h2 className="text-3xl lg:text-4xl font-bold text-primary">What Aletheia Delivers to Your Business</h2>
                          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">Focus on outcomes that matter: reliability, efficiency, and growth.</p>
                     </div>
                     <div className="grid md:grid-cols-3 gap-8">
