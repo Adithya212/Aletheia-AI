@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn, ThumbsUp, ThumbsDown } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -79,7 +79,7 @@ function ActionButtons({
       })
   }
 
-  const isActionable = ["Awaiting Approval", "Pending Correlation", "Under Verification"].includes(incident.automation_status)
+  const isActionable = ["Awaiting Approval", "Pending Correlation", "Under Verification", "Manual Investigation"].includes(incident.automation_status)
 
   if (isPending && isActionable) {
     return <Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />;
@@ -148,13 +148,35 @@ function ActionButtons({
             </AlertDialog>
         );
     case "Runbook Failed":
-    case "Manual Investigation":
       return (
         <Button size="sm" variant="secondary" onClick={onCorrelate} className="w-full">
           <FileClock className="mr-2 h-4 w-4" />
           Re-investigate with AI
         </Button>
       );
+    case "Manual Investigation":
+        return (
+             <AlertDialog>
+                <AlertDialogTrigger asChild>
+                    <Button className="w-full" variant="outline">
+                        <PackageCheck className="mr-2 h-4 w-4" />
+                        Mark as Resolved
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Confirm Incident Resolution</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Have you completed the manual investigation and confirmed the fix?
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={onResolve}>Confirm Resolution</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        )
     default:
       return null; // No actions for other statuses in this view
   }
@@ -296,11 +318,35 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
           </CardHeader>
           <CardContent className="space-y-6">
               <div>
-                  <h4 className="font-semibold text-sm">Root Cause Hypothesis</h4>
+                  <div className="flex justify-between items-center">
+                    <h4 className="font-semibold text-sm">Root Cause Hypothesis</h4>
+                     {incident.automation_status === 'Manual Investigation' && (
+                        <div className="flex items-center gap-2">
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-7 w-7 text-green-600 hover:bg-green-100 hover:text-green-700">
+                                            <ThumbsUp className="h-4 w-4"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>Hypothesis is correct</p></TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                         <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600 hover:bg-red-100 hover:text-red-700">
+                                            <ThumbsDown className="h-4 w-4"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent><p>Hypothesis is incorrect</p></TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        </div>
+                    )}
+                  </div>
                   <p className="text-muted-foreground mt-1">{incident.initial_hypothesis || "Awaiting AI correlation..."}</p>
               </div>
               
-              {incident.confidence_score !== null && (
+              {incident.confidence_score !== null && incident.automation_status !== 'Manual Investigation' && (
               <div>
                   <div className="flex justify-between items-center">
                       <h4 className="font-semibold text-sm">Confidence Score</h4>

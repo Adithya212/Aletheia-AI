@@ -42,11 +42,28 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
         // Use a Set to track processed log messages to avoid duplicates from a single query
         const processedMessages = new Set<string>();
 
+        let incidentCount = 0;
         for (const log of logs) {
             if (processedMessages.has(log.message)) {
                 continue;
             }
+
             const newIncident = await createIncidentFromLog(log);
+            incidentCount++;
+
+            // SCENARIO INJECTION:
+            // First incident: Standard runbook flow
+            if (incidentCount === 1) {
+                // This is the default, no changes needed. It will go to "Pending Correlation".
+            } 
+            // Second incident: Hypothesis flow
+            else if (incidentCount === 2) {
+                newIncident.automation_status = "Manual Investigation";
+                newIncident.initial_hypothesis = "The high rate of 503 errors from the payments-api, combined with logs showing timeouts to the external Stripe gateway, suggests a recent change or an external outage is the root cause.";
+                newIncident.suggested_fix = "1. Check Stripe's official status page for any ongoing incidents. 2. Review recent commits to the payments-api service for changes related to Stripe integration. 3. Escalate to the on-call engineer for the payments team to verify API credentials and connectivity.";
+                newIncident.confidence_score = 0.85; // Provide a confidence score, but it won't be displayed in the UI for this state.
+            }
+
             newIncidents.push(newIncident);
             processedMessages.add(log.message);
         }
@@ -55,7 +72,7 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
             setIncidents(newIncidents);
             toast({
                 title: `${newIncidents.length} New Incident(s) Created`,
-                description: `Created from your log query.`,
+                description: `Created from your log query, demonstrating different AI analysis scenarios.`,
             });
         } else if (logs.length > 0) {
             toast({
