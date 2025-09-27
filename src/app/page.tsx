@@ -18,7 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function LogAnalysisInput() {
   const { createIncidentsFromLogs, isCreatingIncidents } = useIncidents();
-  const [query, setQuery] = useState('index="prod-kube-logs" cluster-name="gke-us-central1-c-1" namespace="ns1"');
+  const [query, setQuery] = useState('');
 
   const handleAnalysis = () => {
     // In a real app, you would parse the query and filter logs.
@@ -28,7 +28,7 @@ function LogAnalysisInput() {
   }
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && query.trim() !== '') {
       handleAnalysis();
     }
   }
@@ -47,12 +47,12 @@ function LogAnalysisInput() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder='index="app-logs" level="ERROR"'
+                placeholder='e.g., index="app-logs" level="ERROR"'
                 className="font-mono flex-grow"
                 disabled={isCreatingIncidents}
             />
             <div className="flex gap-2">
-              <Button onClick={handleAnalysis} disabled={isCreatingIncidents} className="w-full sm:w-auto">
+              <Button onClick={handleAnalysis} disabled={isCreatingIncidents || query.trim() === ''} className="w-full sm:w-auto">
                   <Bot className="mr-2 h-4 w-4" />
                   Analyze Logs
               </Button>
