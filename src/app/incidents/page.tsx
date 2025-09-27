@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useTransition } from 'react';
 import { Header } from '@/components/header';
 import { IncidentCard } from '@/components/dashboard/incident-card';
 import { AppSidebar } from '@/components/sidebar';
@@ -18,14 +18,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import { allStatuses } from '@/lib/types';
 import withAuth from '@/components/with-auth';
 import { LogQuery } from '@/components/incidents/log-query';
+import { Card, CardContent } from '@/components/ui/card';
 
 
 function IncidentsPageContent() {
-  const { incidents, selectedIncidentId, setSelectedIncidentId } = useIncidents();
+  const { incidents, selectedIncidentId, setSelectedIncidentId, isCreatingIncidents } = useIncidents();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<AutomationStatus | 'all'>('all');
   
@@ -36,7 +37,12 @@ function IncidentsPageContent() {
   const filteredIncidents = useMemo(() => {
     return incidents
       .filter(inc => {
-        const matchesSearch = searchTerm === '' || inc.incident_id.toLowerCase().includes(searchTerm.toLowerCase());
+        const searchLower = searchTerm.toLowerCase();
+        const matchesSearch = searchTerm === '' || 
+                              inc.incident_id.toLowerCase().includes(searchLower) ||
+                              inc.service.toLowerCase().includes(searchLower) ||
+                              (inc.initial_hypothesis && inc.initial_hypothesis.toLowerCase().includes(searchLower));
+
         const matchesStatus = statusFilter === 'all' || inc.automation_status === statusFilter;
         return matchesSearch && matchesStatus;
       })
@@ -58,48 +64,62 @@ function IncidentsPageContent() {
         <Header />
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-             <h1 className="text-2xl font-bold">Incidents</h1>
-             <div className="flex items-center gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-64">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        placeholder="Search by Incident ID..."
-                        className="pl-8"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <Select
-                    value={statusFilter}
-                    onValueChange={(value) => setStatusFilter(value as AutomationStatus | 'all')}
-                >
-                    <SelectTrigger className="w-full sm:w-[180px]">
-                        <SelectValue placeholder="Filter by status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
-                        {allStatuses.map(status => (
-                            <SelectItem key={status} value={status}>{status}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-             </div>
+             <h1 className="text-2xl font-bold">Incident Management</h1>
            </div>
             <LogQuery />
             <Separator className="my-4" />
-           {filteredIncidents.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredIncidents.map(incident => (
-                  <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
-                ))}
-            </div>
-           ) : (
-             <div className="flex flex-col items-center justify-center text-center py-16">
-                <p className="text-lg font-semibold text-muted-foreground">No incidents to display.</p>
-                <p className="text-sm text-muted-foreground">Use the Log Investigator to create incidents from log queries.</p>
-             </div>
-           )}
+            <Card className="shadow-lg border-2 border-dashed border-muted">
+                <CardContent className="p-6">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                        <h2 className="text-xl font-semibold">Investigation Results</h2>
+                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                            <div className="relative w-full sm:w-64">
+                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    type="search"
+                                    placeholder="Search incidents..."
+                                    className="pl-8"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <Select
+                                value={statusFilter}
+                                onValueChange={(value) => setStatusFilter(value as AutomationStatus | 'all')}
+                            >
+                                <SelectTrigger className="w-full sm:w-[180px]">
+                                    <SelectValue placeholder="Filter by status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    {allStatuses.map(status => (
+                                        <SelectItem key={status} value={status}>{status}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+
+                    {isCreatingIncidents ? (
+                        <div className="flex flex-col items-center justify-center text-center py-16">
+                            <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
+                            <p className="text-lg font-semibold text-muted-foreground">Analyzing logs and creating incidents...</p>
+                            <p className="text-sm text-muted-foreground">This may take a moment.</p>
+                        </div>
+                    ) : filteredIncidents.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {filteredIncidents.map(incident => (
+                            <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center text-center py-16">
+                            <p className="text-lg font-semibold text-muted-foreground">No incidents to display.</p>
+                            <p className="text-sm text-muted-foreground">Use the Log Investigator above to create incidents from a log query.</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </main>
         <IncidentDetailsModal 
             incident={selectedIncident} 

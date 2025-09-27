@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useTransition, useCallback } from 'react';
+import React, { createContext, useContext, useState, useTransition, useCallback } from 'react';
 import { runCorrelation, executeFix, escalateForManualInvestigation, resolveIncident, createIncidentFromLog } from '@/lib/actions';
 import type { Incident, AutomationStatus } from '@/lib/types';
 import type { MockLog } from '@/lib/data/mock-logs';
@@ -14,6 +14,7 @@ interface IncidentsContextType {
   selectedIncidentId: string | null;
   setSelectedIncidentId: React.Dispatch<React.SetStateAction<string | null>>;
   createIncidentsFromLogs: (logs: MockLog[]) => void;
+  isCreatingIncidents: boolean;
   handleCorrelate: (incident: Incident, callback?: () => void) => void;
   handleApprove: (incident: Incident, callback?: (result: { success: boolean; message: string; }) => void) => void;
   handleDeny: (incident: Incident, feedback: { reason:string; comment?: string }, callback?: () => void) => void;
@@ -25,25 +26,33 @@ const IncidentsContext = createContext<IncidentsContextType | undefined>(undefin
 export function IncidentsProvider({ children }: { children: React.ReactNode }) {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [isPending, startTransition] = useTransition();
+  const [isCreatingIncidents, setIsCreatingIncidents] = useState(false);
   const [activeIncidentId, setActiveIncidentId] = useState<string | null>(null);
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
 
   const { toast } = useToast();
   
   const createIncidentsFromLogs = useCallback((logs: MockLog[]) => {
+    setIsCreatingIncidents(true);
     startTransition(async () => {
+        // Clear old incidents when starting a new analysis
+        setIncidents([]);
+
         const newIncidents: Incident[] = [];
+        // Use a Set to track processed log messages to avoid duplicates from a single query
+        const processedMessages = new Set<string>();
+
         for (const log of logs) {
-            // Prevent duplicate incidents
-            if (incidents.some(inc => inc.anomaly_sources.includes(log.message))) {
+            if (processedMessages.has(log.message)) {
                 continue;
             }
             const newIncident = await createIncidentFromLog(log);
             newIncidents.push(newIncident);
+            processedMessages.add(log.message);
         }
         
         if (newIncidents.length > 0) {
-            setIncidents(prev => [...newIncidents, ...prev]);
+            setIncidents(newIncidents);
             toast({
                 title: `${newIncidents.length} New Incident(s) Created`,
                 description: `Created from your log query.`,
@@ -51,7 +60,7 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
         } else if (logs.length > 0) {
             toast({
                 title: "No New Incidents Created",
-                description: "Incidents for the queried logs may already exist.",
+                description: "Incidents for the queried logs may already exist or query returned no results.",
             });
         } else {
              toast({
@@ -59,8 +68,9 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
                 description: "Your query did not return any logs to create incidents from.",
             });
         }
+        setIsCreatingIncidents(false);
     });
-  }, [incidents, toast]);
+  }, [toast]);
 
   const updateIncidentStatus = useCallback(
     (id: string, status: AutomationStatus, data?: Partial<Incident>) => {
@@ -154,6 +164,7 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
         selectedIncidentId,
         setSelectedIncidentId,
         createIncidentsFromLogs,
+        isCreatingIncidents,
         handleCorrelate,
         handleApprove,
         handleDeny,
