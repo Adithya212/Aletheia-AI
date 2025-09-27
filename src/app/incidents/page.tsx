@@ -86,6 +86,8 @@ function IncidentsPageContent() {
                 </Select>
              </div>
            </div>
+            <LogQuery />
+            <Separator className="my-4" />
            {filteredIncidents.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {filteredIncidents.map(incident => (
@@ -94,12 +96,10 @@ function IncidentsPageContent() {
             </div>
            ) : (
              <div className="flex flex-col items-center justify-center text-center py-16">
-                <p className="text-lg font-semibold text-muted-foreground">No incidents found.</p>
-                <p className="text-sm text-muted-foreground">Try adjusting your search or filter criteria.</p>
+                <p className="text-lg font-semibold text-muted-foreground">No incidents to display.</p>
+                <p className="text-sm text-muted-foreground">Use the Log Investigator to create incidents from log queries.</p>
              </div>
            )}
-            <Separator className="my-4" />
-            <LogQuery />
         </main>
         <IncidentDetailsModal 
             incident={selectedIncident} 

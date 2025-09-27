@@ -2,7 +2,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useTransition, useCallback } from 'react';
-import { getNewIncident, runCorrelation, executeFix, escalateForManualInvestigation, resolveIncident, createIncidentFromLog } from '@/lib/actions';
+import { runCorrelation, executeFix, escalateForManualInvestigation, resolveIncident, createIncidentFromLog } from '@/lib/actions';
 import type { Incident, AutomationStatus } from '@/lib/types';
 import type { MockLog } from '@/lib/data/mock-logs';
 import { useToast } from '@/hooks/use-toast';
