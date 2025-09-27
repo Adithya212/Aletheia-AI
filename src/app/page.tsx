@@ -18,7 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function LogAnalysisInput() {
   const { createIncidentsFromLogs, isCreatingIncidents } = useIncidents();
-  const [query, setQuery] = useState('level="ERROR"');
+  const [query, setQuery] = useState('index="app-logs" level="ERROR"');
 
   const handleAnalysis = () => {
     // In a real app, you would parse the query and filter logs.
