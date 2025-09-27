@@ -50,15 +50,10 @@ const prompt = ai.definePrompt({
 You are given the raw log and alert data for a new incident, and a list of historical incidents with their proven fixes.
 
 Your task is to:
-1. Analyze the raw log data for the new incident to determine the most likely root cause.
+1. Analyze the raw log data for the new incident to determine the most likely root cause. Look for patterns like external API failures, resource exhaustion, or cascading errors across multiple services.
 2. Find the most appropriate **fix** by looking at the historical incidents. Match the problem type from the new incident to the problem type in a historical incident, and select that incident's fix as the 'suggestedFix'.
 3. Generate a 'confidenceScore' (0-1) indicating how confident you are in this suggestion. Base this on how well the new incident's logs match the problem description of the historical incident.
-4. Construct a 'reasoning' statement based on your analysis of the new incident's log data. Use one of the following templates, filling in the placeholders.
-
-Templates for reasoning:
-- "The high error rate in '{service_name}' is directly correlated with '{error_type}' errors observed in the logs."
-- "Log analysis indicates resource exhaustion in '{service_name}', specifically '{error_type}'."
-- "The incident was likely caused by '{error_type}' within the '{service_name}' module, as evidenced by multiple log entries."
+4. Synthesize a concise, expert-level 'reasoning' statement that explains the root cause based on your analysis of the log data.
 
 New incident data (Log/Alert):
 {{incidentText}}
