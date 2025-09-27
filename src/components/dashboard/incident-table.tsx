@@ -22,6 +22,7 @@ import {
   Wand2,
   ExternalLink,
   ShieldQuestion,
+  Loader2,
 } from "lucide-react";
 import React, { useMemo } from "react";
 import { StatusBadge } from "./status-badge";
@@ -42,7 +43,7 @@ export function IncidentTable({
     statusFilter?: AutomationStatus,
     isPaginated?: boolean,
 }) {
-  const { incidents, setSelectedIncidentId } = useIncidents();
+  const { incidents, setSelectedIncidentId, isCreatingIncidents } = useIncidents();
   const router = useRouter();
 
   const handleRowClick = (incidentId: string) => {
@@ -74,12 +75,14 @@ export function IncidentTable({
           <CardTitle>{title}</CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
-        <Button asChild variant="outline" size="sm">
-            <Link href="/incidents">
-            View All
-            <ExternalLink className="ml-2 h-4 w-4" />
-            </Link>
-        </Button>
+        {incidents.length > 0 && (
+          <Button asChild variant="outline" size="sm">
+              <Link href="/incidents">
+              View All
+              <ExternalLink className="ml-2 h-4 w-4" />
+              </Link>
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
@@ -93,7 +96,16 @@ export function IncidentTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredIncidents.length > 0 ? filteredIncidents.map((incident) => (
+              {isCreatingIncidents ? (
+                 <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                        <div className="flex justify-center items-center gap-2">
+                           <Loader2 className="h-5 w-5 animate-spin" />
+                           <span>Analyzing logs and creating incidents...</span>
+                        </div>
+                    </TableCell>
+                </TableRow>
+              ) : filteredIncidents.length > 0 ? filteredIncidents.map((incident) => (
                 <TableRow
                   key={incident.incident_id}
                   className="transition-colors cursor-pointer"
@@ -122,7 +134,7 @@ export function IncidentTable({
               )) : (
                 <TableRow>
                     <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-                        No incidents to display.
+                        No incidents to display for this filter.
                     </TableCell>
                 </TableRow>
               )}

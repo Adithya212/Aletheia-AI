@@ -21,7 +21,6 @@ import {
 import { Loader2, Search } from 'lucide-react';
 import { allStatuses } from '@/lib/types';
 import withAuth from '@/components/with-auth';
-import { LogQuery } from '@/components/incidents/log-query';
 import { Card, CardContent } from '@/components/ui/card';
 
 
@@ -62,13 +61,11 @@ function IncidentsPageContent() {
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <main className="flex flex-1 flex-col gap-4 p-4 bg-muted/40">
-            <LogQuery />
-            <Separator />
-            <Card className="shadow-lg border-2 border-dashed border-muted">
+        <main className="flex flex-1 flex-col p-4 bg-muted/40">
+            <Card className="shadow-lg">
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
-                        <h2 className="text-xl font-semibold">Investigation Results</h2>
+                        <h2 className="text-xl font-semibold">All Incidents</h2>
                         <div className="flex items-center gap-2 w-full sm:w-auto">
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -112,7 +109,7 @@ function IncidentsPageContent() {
                     ) : (
                         <div className="flex flex-col items-center justify-center text-center py-16">
                             <p className="text-lg font-semibold text-muted-foreground">No incidents to display.</p>
-                            <p className="text-sm text-muted-foreground">Use the Log Investigator above to create incidents from a log query.</p>
+                            <p className="text-sm text-muted-foreground">Go to the Home dashboard to analyze logs and create incidents.</p>
                         </div>
                     )}
                 </CardContent>

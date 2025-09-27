@@ -31,7 +31,7 @@ import { Button } from './ui/button';
 
 const menuItems = [
     { icon: Home, label: "Home", href: "/" },
-    { icon: Bell, label: "Incident Management", href: "/incidents" },
+    { icon: Bell, label: "Incidents", href: "/incidents" },
     { icon: Wrench, label: "Automation", href: "/automation" },
     { icon: BarChart, label: "Analytics", href: "/analytics" },
     { icon: Settings, label: "Settings", href: "/settings" },
