@@ -122,10 +122,10 @@ export default function LandingPage() {
                         </div>
                         <div className="text-center delay-400">
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-                                Transforming Operations.
+                                Redefining IT Resilience: Smarter Insights, Faster Fixes, Uninterrupted Operations
                             </h1>
-                            <p className="mt-4 text-xl md:text-2xl font-semibold text-muted-foreground">
-                                Zero toil, full automation, seamless stability.
+                            <p className="mt-4 text-xl md:text-2xl font-semibold text-muted-foreground max-w-4xl mx-auto">
+                                Unlock measurable business growth with AI-powered automation that safeguards uptime, accelerates recovery, and keeps operations running.
                             </p>
                         </div>
                         <div className="mt-8 flex flex-col sm:flex-row gap-4 delay-600">
@@ -147,11 +147,6 @@ export default function LandingPage() {
                             >
                                 Request a Demo – See Value Live
                             </Button>
-                        </div>
-                         <div className="mt-10 p-4 bg-accent/10 border-l-4 border-accent rounded-r-lg delay-800 animate-in fade-in duration-500">
-                            <p className="text-base md:text-lg italic font-medium text-accent-foreground/80">
-                                &quot;Because your business deserves systems that heal themselves.&quot;
-                            </p>
                         </div>
                     </div>
                 </div>
@@ -190,8 +185,8 @@ export default function LandingPage() {
                         <div>
                             <h2 className="text-3xl lg:text-4xl font-bold text-primary">Proven ROI for Enterprises</h2>
                             <p className="mt-4 text-lg text-muted-foreground">
-                                Our platform isn&apos;t just about fixing issues faster; it&apos;s about creating tangible business value.
-                                Here&apos;s what our customers experience.
+                                Our platform isn't just about fixing issues faster; it's about creating tangible business value.
+                                Here's what our customers experience.
                             </p>
                             <div className="mt-8 space-y-4">
                                 <div className="flex items-center">
