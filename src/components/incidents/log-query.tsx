@@ -14,6 +14,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 
 const levelColorMap: Record<MockLog['level'], string> = {
@@ -62,8 +63,8 @@ export function LogQuery() {
     }
     
     return (
-        <div className="shadow-lg rounded-lg border bg-card text-card-foreground">
-            <div className="flex flex-col space-y-1.5 p-6">
+        <Card className="shadow-lg">
+            <CardHeader>
                 <div className="flex items-center gap-2">
                     <ListFilter />
                     <h2 className="text-2xl font-semibold leading-none tracking-tight">Log Investigator</h2>
@@ -71,8 +72,8 @@ export function LogQuery() {
                 <p className="text-sm text-muted-foreground">
                     Query synthetic log data using Splunk-style search terms. (e.g., service="auth-service" level="WARN")
                 </p>
-            </div>
-            <div className="p-6 pt-0">
+            </CardHeader>
+            <CardContent>
                 <form onSubmit={handleSubmit} className="flex items-center gap-2 mb-4">
                     <div className="relative flex-grow">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -128,7 +129,7 @@ export function LogQuery() {
                         )}
                     </div>
                 </ScrollArea>
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     );
 }
