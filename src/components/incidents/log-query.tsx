@@ -7,10 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { mockLogs, type MockLog } from '@/lib/data/mock-logs';
-import { ListFilter, Search } from 'lucide-react';
+import { ListFilter, Search, FileUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '../ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useIncidents } from '@/context/incidents-context';
 
 const parseQuery = (query: string): Record<string, string> => {
   const parts = query.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
@@ -18,7 +19,6 @@ const parseQuery = (query: string): Record<string, string> => {
     const [key, ...valueParts] = part.split('=');
     if (key && valueParts.length) {
       const value = valueParts.join('=').replace(/"/g, '');
-      // A simple way to handle potential snake_case to camelCase mapping
       const camelKey = key.replace(/_([a-z])/g, g => g[1].toUpperCase());
       acc[camelKey] = value;
     }
@@ -35,10 +35,11 @@ const levelColorMap: Record<MockLog['level'], string> = {
 
 export function LogQuery() {
     const [query, setQuery] = useState('level="ERROR"');
-    const [submittedQuery, setSubmittedQuery] = useState(query);
+    const [submittedQuery, setSubmittedQuery] = useState('');
+    const { createIncidentsFromLogs } = useIncidents();
 
     const filteredLogs = useMemo(() => {
-        if (!submittedQuery) return mockLogs.slice(0, 500);
+        if (!submittedQuery) return [];
 
         try {
             const parsed = parseQuery(submittedQuery);
@@ -51,10 +52,10 @@ export function LogQuery() {
                     const queryValue = parsed[key];
                     return logValue?.toString().toLowerCase().includes(queryValue.toLowerCase());
                 });
-            }).slice(0, 500); // Limit results for performance
+            }).slice(0, 500);
         } catch (error) {
             console.error("Failed to parse query:", error);
-            return []; // Or show an error state
+            return [];
         }
     }, [submittedQuery]);
 
@@ -68,6 +69,10 @@ export function LogQuery() {
         }
     }
 
+    const handleCreateIncidents = () => {
+        createIncidentsFromLogs(filteredLogs);
+    }
+
     return (
         <Card className="shadow-lg">
             <CardHeader>
@@ -76,7 +81,7 @@ export function LogQuery() {
                     <CardTitle>Log Investigator</CardTitle>
                 </div>
                 <CardDescription>
-                    Query logs using Splunk-style syntax. E.g., `level="ERROR" service="payments-api"`
+                    Query logs using Splunk-style syntax to find relevant events and create incidents. E.g., `level="ERROR" service="payments-api"`
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -88,9 +93,13 @@ export function LogQuery() {
                         placeholder='index="app-logs" level="ERROR"'
                         className="font-mono"
                     />
-                    <Button onClick={handleSearch}>
+                    <Button onClick={handleSearch} variant="outline">
                         <Search className="mr-2 h-4 w-4" />
-                        Search
+                        Search Logs
+                    </Button>
+                    <Button onClick={handleCreateIncidents} disabled={filteredLogs.length === 0}>
+                        <FileUp className="mr-2 h-4 w-4" />
+                        Create Incidents from Query
                     </Button>
                 </div>
                 <ScrollArea className="h-[400px] rounded-md border bg-slate-50 dark:bg-slate-900">
@@ -120,7 +129,9 @@ export function LogQuery() {
                                     </TooltipContent>
                                 </Tooltip>
                             )) : (
-                                <div className="text-center text-muted-foreground py-8">No logs found matching your query.</div>
+                                <div className="text-center text-muted-foreground py-8">
+                                    {submittedQuery ? 'No logs found matching your query.' : 'Enter a query and click "Search Logs" to begin.'}
+                                </div>
                             )}
                         </TooltipProvider>
                     </div>
@@ -129,4 +140,3 @@ export function LogQuery() {
         </Card>
     );
 }
-

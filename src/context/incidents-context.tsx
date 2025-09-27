@@ -2,8 +2,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useTransition, useCallback } from 'react';
-import { getNewIncident, runCorrelation, executeFix, escalateForManualInvestigation, resolveIncident } from '@/lib/actions';
+import { getNewIncident, runCorrelation, executeFix, escalateForManualInvestigation, resolveIncident, createIncidentFromLog } from '@/lib/actions';
 import type { Incident, AutomationStatus } from '@/lib/types';
+import type { MockLog } from '@/lib/data/mock-logs';
 import { useToast } from '@/hooks/use-toast';
 
 interface IncidentsContextType {
@@ -12,9 +13,10 @@ interface IncidentsContextType {
   activeIncidentId: string | null;
   selectedIncidentId: string | null;
   setSelectedIncidentId: React.Dispatch<React.SetStateAction<string | null>>;
+  createIncidentsFromLogs: (logs: MockLog[]) => void;
   handleCorrelate: (incident: Incident, callback?: () => void) => void;
   handleApprove: (incident: Incident, callback?: (result: { success: boolean; message: string; }) => void) => void;
-  handleDeny: (incident: Incident, feedback: { reason: string; comment?: string }, callback?: () => void) => void;
+  handleDeny: (incident: Incident, feedback: { reason:string; comment?: string }, callback?: () => void) => void;
   handleResolve: (incident: Incident, callback?: () => void) => void;
 }
 
@@ -27,30 +29,38 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
 
   const { toast } = useToast();
-
-  useEffect(() => {
-    const fetchInitialIncidents = async () => {
-        const initial = await Promise.all([getNewIncident(), getNewIncident(), getNewIncident(), getNewIncident(), getNewIncident()]);
-        initial.forEach((inc, i) => {
-            inc.timestamp = new Date(Date.now() - i * 300000).toISOString();
-        });
-        setIncidents(initial);
-    };
-    fetchInitialIncidents();
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      const newIncident = await getNewIncident();
-      setIncidents((prev) => [newIncident, ...prev]);
-      toast({
-        title: "New Incident Detected",
-        description: `Incident ${newIncident.incident_id} for service ${newIncident.service}.`,
-      });
-    }, 30000); // New incident every 30 seconds
-
-    return () => clearInterval(interval);
-  }, [toast]);
+  
+  const createIncidentsFromLogs = useCallback((logs: MockLog[]) => {
+    startTransition(async () => {
+        const newIncidents: Incident[] = [];
+        for (const log of logs) {
+            // Prevent duplicate incidents
+            if (incidents.some(inc => inc.anomaly_sources.includes(log.message))) {
+                continue;
+            }
+            const newIncident = await createIncidentFromLog(log);
+            newIncidents.push(newIncident);
+        }
+        
+        if (newIncidents.length > 0) {
+            setIncidents(prev => [...newIncidents, ...prev]);
+            toast({
+                title: `${newIncidents.length} New Incident(s) Created`,
+                description: `Created from your log query.`,
+            });
+        } else if (logs.length > 0) {
+            toast({
+                title: "No New Incidents Created",
+                description: "Incidents for the queried logs may already exist.",
+            });
+        } else {
+             toast({
+                title: "No Logs Found",
+                description: "Your query did not return any logs to create incidents from.",
+            });
+        }
+    });
+  }, [incidents, toast]);
 
   const updateIncidentStatus = useCallback(
     (id: string, status: AutomationStatus, data?: Partial<Incident>) => {
@@ -143,6 +153,7 @@ export function IncidentsProvider({ children }: { children: React.ReactNode }) {
         activeIncidentId, 
         selectedIncidentId,
         setSelectedIncidentId,
+        createIncidentsFromLogs,
         handleCorrelate,
         handleApprove,
         handleDeny,

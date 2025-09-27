@@ -4,6 +4,7 @@
 import { suggestRootCause } from '@/ai/flows/suggest-root-cause';
 import { historicalIncidents } from '@/lib/data';
 import type { Incident, ActionHistoryItem, IncidentResolutionFeedback } from '@/lib/types';
+import type { MockLog } from '@/lib/data/mock-logs';
 import { revalidatePath } from 'next/cache';
 
 // Helper function to simulate network delay
@@ -31,6 +32,44 @@ async function logAuditEvent(feedback: Omit<IncidentResolutionFeedback, 'feedbac
         console.error(`Failed to log audit event for incident ${feedback.incident_id}:`, error);
     }
 }
+
+export async function createIncidentFromLog(log: MockLog): Promise<Incident> {
+  const description = log.message.length > 80 ? log.message.substring(0, 80) + '...' : log.message;
+  const priority = log.level === 'CRITICAL' ? 1 : log.level === 'ERROR' ? 2 : 3;
+
+  const snowResponse = await fetch(`${BASE_URL}/api/servicenow`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      description: description,
+      service: log.service,
+      priority: priority,
+    }),
+  });
+  if (!snowResponse.ok) throw new Error(`ServiceNow API failed: ${snowResponse.statusText}`);
+  const snowData = await snowResponse.json();
+
+  return {
+    incident_id: snowData.incident_id,
+    service: log.service,
+    description: description,
+    priority: priority,
+    anomaly_sources: JSON.stringify(log, null, 2),
+    initial_hypothesis: null,
+    suggested_fix: null,
+    confidence_score: null,
+    human_approved_fix: null,
+    automation_status: 'Pending Correlation',
+    timestamp: new Date().toISOString(),
+    resolution_history_link: null,
+    action_history: [{
+      action: "Incident Created",
+      timestamp: new Date().toISOString(),
+      details: `Created from log query with ID ${snowData.incident_id}`
+    }]
+  };
+}
+
 
 export async function getNewIncident(): Promise<Incident> {
   try {
