@@ -62,15 +62,12 @@ function IncidentsPageContent() {
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
-           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-             <h1 className="text-2xl font-bold">Incident Management</h1>
-           </div>
+        <main className="flex flex-1 flex-col gap-4 p-4 bg-muted/40">
             <LogQuery />
-            <Separator className="my-4" />
+            <Separator />
             <Card className="shadow-lg border-2 border-dashed border-muted">
-                <CardContent className="p-6">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                <CardContent className="p-4">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
                         <h2 className="text-xl font-semibold">Investigation Results</h2>
                         <div className="flex items-center gap-2 w-full sm:w-auto">
                             <div className="relative w-full sm:w-64">
@@ -107,7 +104,7 @@ function IncidentsPageContent() {
                             <p className="text-sm text-muted-foreground">This may take a moment.</p>
                         </div>
                     ) : filteredIncidents.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                             {filteredIncidents.map(incident => (
                             <IncidentCard key={incident.incident_id} incident={incident} onCardClick={handleCardClick} />
                             ))}
