@@ -5,9 +5,8 @@ import React, { useMemo, useState } from 'react';
 import type { Incident } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn, ThumbsUp, ThumbsDown, Send } from "lucide-react";
+import { Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn, ThumbsUp, ThumbsDown, Send } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -516,25 +515,6 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
               </Accordion>
           </Card>
       )}
-
-      <Card className="shadow-sm">
-        <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                ServiceNow Record
-            </CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm space-y-2">
-            <div>
-                <p className="font-semibold">Priority</p>
-                <p className="text-muted-foreground">{getPriorityText(incident.priority)}</p>
-            </div>
-            <div>
-                <p className="font-semibold">Description</p>
-                <p className="text-muted-foreground">{incident.description}</p>
-            </div>
-        </CardContent>
-      </Card>
 
       {incident.action_history && incident.action_history.length > 0 && (
           <Card>

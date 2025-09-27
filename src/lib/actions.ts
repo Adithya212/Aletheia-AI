@@ -36,21 +36,10 @@ async function logAuditEvent(feedback: Omit<IncidentResolutionFeedback, 'feedbac
 export async function createIncidentFromLog(log: MockLog): Promise<Incident> {
   const description = log.message.length > 80 ? log.message.substring(0, 80) + '...' : log.message;
   const priority = log.level === 'CRITICAL' ? 1 : log.level === 'ERROR' ? 2 : 3;
-
-  const snowResponse = await fetch(`${BASE_URL}/api/servicenow`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      description: description,
-      service: log.service,
-      priority: priority,
-    }),
-  });
-  if (!snowResponse.ok) throw new Error(`ServiceNow API failed: ${snowResponse.statusText}`);
-  const snowData = await snowResponse.json();
+  const incidentId = `INC${Math.floor(1000000 + Math.random() * 9000000)}`;
 
   return {
-    incident_id: snowData.incident_id,
+    incident_id: incidentId,
     service: log.service,
     description: description,
     priority: priority,
@@ -65,7 +54,7 @@ export async function createIncidentFromLog(log: MockLog): Promise<Incident> {
     action_history: [{
       action: "Incident Created",
       timestamp: new Date().toISOString(),
-      details: `Created from log query with ID ${snowData.incident_id}`
+      details: `Created from log query with ID ${incidentId}`
     }]
   };
 }
@@ -99,9 +88,6 @@ export async function runCorrelation(incident: Incident): Promise<{
         details: `AI suggested fix with confidence ${result.confidenceScore.toFixed(2)}.`
     };
     
-    await updateServiceNow(incident.incident_id, "In Progress", newAction.details);
-
-
     return {
       initial_hypothesis: result.reasoning,
       suggested_fix: result.suggestedFix,
@@ -128,18 +114,6 @@ export async function runCorrelation(incident: Incident): Promise<{
   }
 }
 
-async function updateServiceNow(incidentId: string, status: string, notes: string): Promise<void> {
-    try {
-        await fetch(`${BASE_URL}/api/servicenow/${incidentId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ state: status, work_notes: notes }),
-        });
-    } catch (error) {
-        console.error(`Failed to update ServiceNow for incident ${incidentId}:`, error);
-    }
-}
-
 export async function executeFix(incidentId: string, fixAction: string, incident: Incident): Promise<{ success: boolean; message: string; action_history: Incident['action_history'] }> {
   console.log(`Executing runbook for incident ${incidentId}: "${fixAction}"`);
   await sleep(2000); // Simulate runbook execution time
@@ -156,7 +130,6 @@ export async function executeFix(incidentId: string, fixAction: string, incident
       timestamp: new Date().toISOString(),
       details: "Automated fix applied successfully. Starting verification period."
     };
-    await updateServiceNow(incidentId, "Resolved", action.details);
   } else {
     message = `Fix execution for ${incidentId} failed. Needs manual investigation.`;
     console.error(`Runbook for ${incidentId} failed.`);
@@ -165,7 +138,6 @@ export async function executeFix(incidentId: string, fixAction: string, incident
       timestamp: new Date().toISOString(),
       details: "Automated fix failed during execution."
     };
-    await updateServiceNow(incidentId, "In Progress", action.details);
     // Log the failure event
      await logAuditEvent({
         incident_id: incidentId,
@@ -201,8 +173,6 @@ export async function escalateForManualInvestigation(
       details
   };
 
-  await updateServiceNow(incident.incident_id, "In Progress", action.details);
-  
   // Log the denial event
     await logAuditEvent({
         incident_id: incident.incident_id,
@@ -232,8 +202,6 @@ export async function resolveIncident(incident: Incident): Promise<{ success: bo
     details: "Verification period complete. Incident is now closed."
   };
 
-  await updateServiceNow(incident.incident_id, "Closed", action.details);
-  
   // Log the successful resolution
     await logAuditEvent({
         incident_id: incident.incident_id,
