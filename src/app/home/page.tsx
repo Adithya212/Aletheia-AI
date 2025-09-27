@@ -77,7 +77,7 @@ const caseStudies = [
     { name: "NextGen Dynamic", logo: "https://picsum.photos/seed/logo6/140/60", dataAiHint: "company logo" },
 ]
 
-const animatedPunchlines = ["Smarter Insights.", "Faster Fixes.", "Uninterrupted Operations."];
+const animatedPunchlines = ["Smarter Insights", "Faster Fixes", "Uninterrupted Operations"];
 
 export default function LandingPage() {
   const router = useRouter();
@@ -137,7 +137,7 @@ export default function LandingPage() {
                                     <span
                                     key={index}
                                     className={cn(
-                                        "absolute w-full left-0 transition-all duration-500 ease-in-out",
+                                        "absolute w-full left-0 transition-all duration-500 ease-in-out text-primary",
                                         punchlineIndex === index
                                         ? 'opacity-100 translate-x-0'
                                         : 'opacity-0 -translate-x-4'
@@ -380,6 +380,8 @@ function CheckCircleIcon(props: React.SVGProps<SVGSVGElement>) {
         </svg>
     )
 }
+
+    
 
     
 
