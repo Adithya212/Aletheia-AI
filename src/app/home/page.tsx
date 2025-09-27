@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useTransition } from 'react';
+import { useTransition, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AletheiaAIIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -77,10 +77,43 @@ const caseStudies = [
     { name: "NextGen Dynamic", logo: "https://picsum.photos/seed/logo6/140/60", dataAiHint: "company logo" },
 ]
 
+const animatedPunchlines = ["Smarter Insights", "Faster Fixes", "Uninterrupted Operations"];
 
 export default function LandingPage() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [punchlineIndex, setPunchlineIndex] = useState(0);
+  const [displayedPunchline, setDisplayedPunchline] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const fullPunchline = animatedPunchlines[punchlineIndex];
+    
+    if (isDeleting) {
+      if (displayedPunchline.length > 0) {
+        const timeout = setTimeout(() => {
+          setDisplayedPunchline(prev => prev.slice(0, -1));
+        }, 50); // Deleting speed
+        return () => clearTimeout(timeout);
+      } else {
+        setIsDeleting(false);
+        setPunchlineIndex((prevIndex) => (prevIndex + 1) % animatedPunchlines.length);
+      }
+    } else {
+      if (displayedPunchline.length < fullPunchline.length) {
+        const timeout = setTimeout(() => {
+          setDisplayedPunchline(prev => fullPunchline.slice(0, prev.length + 1));
+        }, 100); // Typing speed
+        return () => clearTimeout(timeout);
+      } else {
+        const timeout = setTimeout(() => {
+          setIsDeleting(true);
+        }, 2000); // Pause before deleting
+        return () => clearTimeout(timeout);
+      }
+    }
+  }, [displayedPunchline, isDeleting, punchlineIndex]);
+
 
   const handleNavigation = (path: string) => {
     startTransition(() => {
@@ -122,7 +155,9 @@ export default function LandingPage() {
                         </div>
                         <div className="text-center delay-400">
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-                                Redefining IT Resilience: Smarter Insights, Faster Fixes, Uninterrupted Operations
+                                Redefining IT Resilience: <br className="md:hidden" />
+                                <span className="text-accent min-h-[1.2em] inline-block">{displayedPunchline}</span>
+                                <span className="animate-ping">|</span>
                             </h1>
                             <p className="mt-4 text-xl md:text-2xl font-semibold text-muted-foreground max-w-4xl mx-auto">
                                 Unlock measurable business growth with AI-powered automation that safeguards uptime, accelerates recovery, and keeps operations running.
