@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getPriorityText } from "@/lib/utils";
 import { format } from "date-fns";
-import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn, ThumbsUp, ThumbsDown } from "lucide-react";
+import { FileText, Link, History, ShieldCheck, FileWarning, Check, X, FileClock, Loader2, Sparkles, PackageCheck, GitMerge, AlertCircle, Shield, Cpu, Database, ServerCrash, Clock, MemoryStick, Server, LogIn, ThumbsUp, ThumbsDown, Send } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 import { Progress } from "../ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +27,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/
 import type { LucideIcon } from 'lucide-react';
 import { FeedbackPrompt } from './feedback-prompt';
 import type { FeedbackReason } from './feedback-prompt';
+import { Textarea } from '../ui/textarea';
 
 
 function ActionButtons({
@@ -270,10 +271,46 @@ function generateMockAlerts(incident: Incident): {source: 'Splunk' | 'Datadog', 
     }
 }
 
+type FeedbackTarget = 'hypothesis' | 'fix';
+
+function ManualInvestigationFeedback({
+  onThumbsDown,
+  feedbackTarget
+} : {
+  onThumbsDown: (target: FeedbackTarget) => void;
+  feedbackTarget: FeedbackTarget;
+}) {
+    return (
+        <div className="flex items-center gap-2">
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-green-600 hover:bg-green-100 hover:text-green-700">
+                            <ThumbsUp className="h-4 w-4"/>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent><p>Suggestion is correct</p></TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                         <Button variant="ghost" size="icon" onClick={() => onThumbsDown(feedbackTarget)} className="h-7 w-7 text-red-600 hover:bg-red-100 hover:text-red-700">
+                            <ThumbsDown className="h-4 w-4"/>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent><p>Suggestion is incorrect</p></TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        </div>
+    );
+}
+
+
 export function IncidentDetails({ incident: initialIncident }: { incident: Incident }) {
   const { incidents, activeIncidentId, handleDeny } = useIncidents();
   const { toast } = useToast();
   const [showFeedbackFor, setShowFeedbackFor] = useState<string | null>(null);
+  const [showManualFeedbackFor, setShowManualFeedbackFor] = useState<FeedbackTarget | null>(null);
+  const [manualFeedback, setManualFeedback] = useState('');
 
   const incident = incidents.find(i => i.incident_id === initialIncident.incident_id) || initialIncident;
   
@@ -284,6 +321,26 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
   const onDenyWithFeedback = () => {
     setShowFeedbackFor(incident.incident_id);
   }
+  
+  const onThumbsDown = (target: FeedbackTarget) => {
+    setShowManualFeedbackFor(target);
+    setManualFeedback('');
+  }
+
+  const onManualFeedbackSubmit = () => {
+    toast({
+        title: "Thank you for your feedback!",
+        description: `Your input on the ${showManualFeedbackFor} has been recorded.`
+    })
+    console.log({
+        incident: incident.incident_id,
+        feedbackFor: showManualFeedbackFor,
+        comment: manualFeedback,
+    });
+    setShowManualFeedbackFor(null);
+    setManualFeedback('');
+  }
+
 
   const onFeedbackSubmit = (reason: FeedbackReason, comment?: string) => {
     setShowFeedbackFor(null);
@@ -321,29 +378,26 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
                   <div className="flex justify-between items-center">
                     <h4 className="font-semibold text-sm">Root Cause Hypothesis</h4>
                      {incident.automation_status === 'Manual Investigation' && (
-                        <div className="flex items-center gap-2">
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-7 w-7 text-green-600 hover:bg-green-100 hover:text-green-700">
-                                            <ThumbsUp className="h-4 w-4"/>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Hypothesis is correct</p></TooltipContent>
-                                </Tooltip>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                         <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600 hover:bg-red-100 hover:text-red-700">
-                                            <ThumbsDown className="h-4 w-4"/>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent><p>Hypothesis is incorrect</p></TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        </div>
+                        <ManualInvestigationFeedback onThumbsDown={onThumbsDown} feedbackTarget='hypothesis'/>
                     )}
                   </div>
                   <p className="text-muted-foreground mt-1">{incident.initial_hypothesis || "Awaiting AI correlation..."}</p>
+                   {showManualFeedbackFor === 'hypothesis' && (
+                      <div className="space-y-2 mt-2 animate-in fade-in-50">
+                          <Textarea 
+                              placeholder="What was the correct root cause?"
+                              value={manualFeedback}
+                              onChange={(e) => setManualFeedback(e.target.value)}
+                          />
+                           <div className="flex justify-end gap-2">
+                            <Button variant="ghost" size="sm" onClick={() => setShowManualFeedbackFor(null)}>Cancel</Button>
+                            <Button size="sm" onClick={onManualFeedbackSubmit}>
+                                <Send className="h-4 w-4 mr-2"/>
+                                Submit
+                            </Button>
+                        </div>
+                      </div>
+                  )}
               </div>
               
               {incident.confidence_score !== null && incident.automation_status !== 'Manual Investigation' && (
@@ -358,8 +412,29 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
 
               {incident.suggested_fix && (
                   <div>
-                      <h4 className="font-semibold text-sm">Suggested Fix</h4>
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-semibold text-sm">Suggested Fix</h4>
+                        {incident.automation_status === 'Manual Investigation' && (
+                            <ManualInvestigationFeedback onThumbsDown={onThumbsDown} feedbackTarget='fix'/>
+                        )}
+                      </div>
                       <p className="text-sm text-muted-foreground font-mono bg-blue-100/50 dark:bg-blue-900/30 p-2 rounded-md mt-1">{incident.suggested_fix}</p>
+                      {showManualFeedbackFor === 'fix' && (
+                          <div className="space-y-2 mt-2 animate-in fade-in-50">
+                              <Textarea 
+                                  placeholder="What was the correct fix?"
+                                  value={manualFeedback}
+                                  onChange={(e) => setManualFeedback(e.target.value)}
+                              />
+                              <div className="flex justify-end gap-2">
+                                <Button variant="ghost" size="sm" onClick={() => setShowManualFeedbackFor(null)}>Cancel</Button>
+                                <Button size="sm" onClick={onManualFeedbackSubmit}>
+                                    <Send className="h-4 w-4 mr-2"/>
+                                    Submit
+                                </Button>
+                            </div>
+                          </div>
+                      )}
                   </div>
               )}
 
@@ -487,3 +562,5 @@ export function IncidentDetails({ incident: initialIncident }: { incident: Incid
     </div>
   );
 }
+
+    
