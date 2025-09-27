@@ -131,13 +131,13 @@ export default function LandingPage() {
                         </div>
                         <div className="text-center delay-400">
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-                                Redefining IT Resilience: <br className="hidden sm:inline" />
+                                Redefining IT Resilience <br className="hidden sm:inline" />
                                 <span className="relative inline-block h-20 w-full overflow-hidden">
                                 {animatedPunchlines.map((punchline, index) => (
                                     <span
                                     key={index}
                                     className={cn(
-                                        "absolute w-full left-0 transition-all duration-500 ease-in-out text-accent",
+                                        "absolute w-full left-0 transition-all duration-500 ease-in-out",
                                         punchlineIndex === index
                                         ? 'opacity-100 translate-x-0'
                                         : 'opacity-0 -translate-x-4'
@@ -380,5 +380,7 @@ function CheckCircleIcon(props: React.SVGProps<SVGSVGElement>) {
         </svg>
     )
 }
+
+    
 
     
