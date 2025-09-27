@@ -7,7 +7,7 @@ import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { StatsGrid } from '@/components/dashboard/stats-grid';
 import withAuth from '@/components/with-auth';
-import { IncidentsProvider, useIncidents } from '@/context/incidents-context';
+import { useIncidents } from '@/context/incidents-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -68,7 +68,7 @@ function LogAnalysisInput() {
 }
 
 
-function DashboardContent() {
+function DashboardPage() {
   const { incidents, isCreatingIncidents } = useIncidents();
 
   return (
@@ -104,14 +104,6 @@ function DashboardContent() {
         </SidebarInset>
       </div>
   )
-}
-
-function DashboardPage() {
-  return (
-    <IncidentsProvider>
-      <DashboardContent />
-    </IncidentsProvider>
-  );
 }
 
 export default withAuth(DashboardPage);

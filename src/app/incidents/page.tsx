@@ -8,7 +8,7 @@ import { AppSidebar } from '@/components/sidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import type { Incident, AutomationStatus } from '@/lib/types';
 import { IncidentDetailsModal } from '@/components/dashboard/incident-details-modal';
-import { useIncidents, IncidentsProvider } from '@/context/incidents-context';
+import { useIncidents } from '@/context/incidents-context';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,7 +24,7 @@ import withAuth from '@/components/with-auth';
 import { Card, CardContent } from '@/components/ui/card';
 
 
-function IncidentsPageContent() {
+function IncidentsPage() {
   const { incidents, selectedIncidentId, setSelectedIncidentId, isCreatingIncidents } = useIncidents();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<AutomationStatus | 'all'>('all');
@@ -123,15 +123,6 @@ function IncidentsPageContent() {
       </SidebarInset>
     </div>
   );
-}
-
-
-function IncidentsPage() {
-  return (
-    <IncidentsProvider>
-      <IncidentsPageContent />
-    </IncidentsProvider>
-  )
 }
 
 export default withAuth(IncidentsPage);
