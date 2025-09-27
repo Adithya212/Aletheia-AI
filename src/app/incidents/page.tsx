@@ -21,6 +21,7 @@ import {
 import { Search } from 'lucide-react';
 import { allStatuses } from '@/lib/types';
 import withAuth from '@/components/with-auth';
+import { LogQuery } from '@/components/incidents/log-query';
 
 
 function IncidentsPageContent() {
@@ -97,6 +98,8 @@ function IncidentsPageContent() {
                 <p className="text-sm text-muted-foreground">Try adjusting your search or filter criteria.</p>
              </div>
            )}
+            <Separator className="my-4" />
+            <LogQuery />
         </main>
         <IncidentDetailsModal 
             incident={selectedIncident} 
