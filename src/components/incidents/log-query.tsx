@@ -14,31 +14,30 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const levelColorMap: Record<MockLog['level'], string> = {
     INFO: 'text-blue-500',
     WARN: 'text-yellow-500',
     ERROR: 'text-red-500',
     CRITICAL: 'text-red-700 font-bold',
-}
+};
+
+const parseQuery = (q: string): Record<string, string> => {
+    const filters: Record<string, string> = {};
+    const regex = /(\w+)\s*=\s*"([^"]+)"/g;
+    let match;
+    while ((match = regex.exec(q)) !== null) {
+        filters[match[1]] = match[2];
+    }
+    return filters;
+};
 
 export function LogQuery() {
     const [query, setQuery] = useState('index="app-logs" level="ERROR"');
     const [submittedQuery, setSubmittedQuery] = useState(query);
     const [error, setError] = useState<string | null>(null);
 
-    const parseQuery = (q: string): Record<string, string> => {
-        const filters: Record<string, string> = {};
-        const regex = /(\w+)\s*=\s*"([^"]+)"/g;
-        let match;
-        while ((match = regex.exec(q)) !== null) {
-            filters[match[1]] = match[2];
-        }
-        return filters;
-    };
-    
     const filteredLogs = useMemo(() => {
         try {
             const filters = parseQuery(submittedQuery);
@@ -60,18 +59,18 @@ export function LogQuery() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setSubmittedQuery(query);
-    }
+    };
     
     return (
         <Card className="shadow-lg">
             <CardHeader>
                 <div className="flex items-center gap-2">
-                    <ListFilter />
-                    <h2 className="text-2xl font-semibold leading-none tracking-tight">Log Investigator</h2>
+                    <ListFilter className="h-5 w-5"/>
+                    <CardTitle>Log Investigator</CardTitle>
                 </div>
-                <p className="text-sm text-muted-foreground">
+                <CardDescription>
                     Query synthetic log data using Splunk-style search terms. (e.g., service="auth-service" level="WARN")
-                </p>
+                </CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit} className="flex items-center gap-2 mb-4">
