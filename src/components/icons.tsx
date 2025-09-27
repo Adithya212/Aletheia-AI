@@ -13,7 +13,7 @@ export function AletheiaAIIcon(props: SVGProps<SVGSVGElement>) {
         strokeLinejoin="round"
         {...props}
     >
-        <path d="M12 2 L2 7 L12 12 L22 7 L12 2" />
+        <path d="M12 2 L2 7 L12 12 L22 7 L12 2 Z" />
         <path d="M2 17 L12 22 L22 17" />
         <path d="M2 12 L12 17 L22 12" />
     </svg>
