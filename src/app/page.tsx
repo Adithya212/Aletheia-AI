@@ -18,7 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 function LogAnalysisInput() {
   const { createIncidentsFromLogs, isCreatingIncidents } = useIncidents();
-  const [query, setQuery] = useState('index="app-logs" level="ERROR"');
+  const [query, setQuery] = useState('index="prod-kube-logs" cluster-name="gke-us-central1-c-1" namespace="ns1"');
 
   const handleAnalysis = () => {
     // In a real app, you would parse the query and filter logs.
