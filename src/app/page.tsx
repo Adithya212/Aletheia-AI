@@ -91,12 +91,22 @@ function DashboardPage() {
               ) : (
                 <div className="flex flex-col gap-4 md:gap-8">
                   <IncidentTable title="Live Incidents" description="Incidents requiring immediate attention." isPaginated={false} />
-                  <IncidentTable 
-                    title="Incidents Under Verification" 
-                    description="Recently resolved incidents pending final confirmation." 
-                    statusFilter="Under Verification"
-                    isPaginated={false} 
-                  />
+                  <div className="grid gap-4 md:gap-8 lg:grid-cols-2">
+                     <IncidentTable 
+                        title="Manual Investigations Needed" 
+                        description="Incidents escalated for manual review." 
+                        statusFilter="Manual Investigation"
+                        isPaginated={false} 
+                        emptyMessage="No incidents require manual investigation."
+                      />
+                      <IncidentTable 
+                        title="Incidents Under Verification" 
+                        description="Recently resolved incidents pending final confirmation." 
+                        statusFilter="Under Verification"
+                        isPaginated={false} 
+                        emptyMessage="No incidents are currently under verification."
+                      />
+                  </div>
                 </div>
               )}
             </div>

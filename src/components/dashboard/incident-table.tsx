@@ -37,11 +37,13 @@ export function IncidentTable({
     description, 
     statusFilter,
     isPaginated = true,
+    emptyMessage,
 }: { 
     title?: string, 
     description?: string, 
     statusFilter?: AutomationStatus,
     isPaginated?: boolean,
+    emptyMessage?: string,
 }) {
   const { incidents, setSelectedIncidentId, isCreatingIncidents } = useIncidents();
   const router = useRouter();
@@ -59,7 +61,8 @@ export function IncidentTable({
         // Default filter for the main "Live Incidents" table
         filtered = incidents.filter(inc => 
             inc.automation_status !== 'Resolved' && 
-            inc.automation_status !== 'Under Verification'
+            inc.automation_status !== 'Under Verification' &&
+            inc.automation_status !== 'Manual Investigation'
         );
     }
     
@@ -68,6 +71,8 @@ export function IncidentTable({
       .slice(0, isPaginated ? undefined : 5);
   }, [incidents, statusFilter, isPaginated]);
 
+  const showViewAll = isPaginated === false && filteredIncidents.length > 0;
+
   return (
     <Card className="shadow-lg h-full">
       <CardHeader className="flex flex-row items-center justify-between">
@@ -75,7 +80,7 @@ export function IncidentTable({
           <CardTitle>{title}</CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
         </div>
-        {incidents.length > 0 && (
+        {showViewAll && (
           <Button asChild variant="outline" size="sm">
               <Link href="/incidents">
               View All
@@ -96,7 +101,7 @@ export function IncidentTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isCreatingIncidents ? (
+              {isCreatingIncidents && !statusFilter ? (
                  <TableRow>
                     <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                         <div className="flex justify-center items-center gap-2">
@@ -134,7 +139,7 @@ export function IncidentTable({
               )) : (
                 <TableRow>
                     <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-                        No incidents to display for this filter.
+                        {emptyMessage || "No incidents to display for this filter."}
                     </TableCell>
                 </TableRow>
               )}

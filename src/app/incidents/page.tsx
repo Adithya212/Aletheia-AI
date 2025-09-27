@@ -21,7 +21,8 @@ import {
 import { Loader2, Search } from 'lucide-react';
 import { allStatuses } from '@/lib/types';
 import withAuth from '@/components/with-auth';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { IncidentTable } from '@/components/dashboard/incident-table';
 
 
 function IncidentsPage() {
@@ -36,6 +37,9 @@ function IncidentsPage() {
   const filteredIncidents = useMemo(() => {
     return incidents
       .filter(inc => {
+        // Exclude 'Under Verification' from the main list
+        if (inc.automation_status === 'Under Verification') return false;
+
         const searchLower = searchTerm.toLowerCase();
         const matchesSearch = searchTerm === '' || 
                               inc.incident_id.toLowerCase().includes(searchLower) ||
@@ -61,12 +65,15 @@ function IncidentsPage() {
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <main className="flex flex-1 flex-col p-4 bg-muted/40">
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/40">
             <Card className="shadow-lg">
+                <CardHeader>
+                  <CardTitle>All Incidents</CardTitle>
+                  <CardDescription>Browse and manage all open and historical incidents.</CardDescription>
+                </CardHeader>
                 <CardContent className="p-4">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
-                        <h2 className="text-xl font-semibold">All Incidents</h2>
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
+                       <div className="flex items-center gap-2 w-full sm:w-auto flex-1">
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
@@ -114,6 +121,14 @@ function IncidentsPage() {
                     )}
                 </CardContent>
             </Card>
+
+            <IncidentTable 
+              title="Incidents Under Verification" 
+              description="Recently resolved incidents pending final confirmation." 
+              statusFilter="Under Verification"
+              isPaginated={true} 
+              emptyMessage="No incidents are currently under verification."
+            />
         </main>
         <IncidentDetailsModal 
             incident={selectedIncident} 
