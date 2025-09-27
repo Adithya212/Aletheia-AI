@@ -122,13 +122,13 @@ export default function LandingPage() {
                         </div>
                         <div className="text-center delay-400">
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-primary">
-                                Transforming Operations: Zero toil, seamless automation
+                                Transforming Operations.
                             </h1>
-                            <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl font-semibold text-muted-foreground">
-                                Unlock measurable business growth with AI-powered automation that eliminates downtime and reduces operational costs.
+                            <p className="mt-4 text-xl md:text-2xl font-semibold text-muted-foreground">
+                                Zero toil, full automation, seamless stability.
                             </p>
                         </div>
-                        <div className="mt-6 flex flex-col sm:flex-row gap-4 delay-600">
+                        <div className="mt-8 flex flex-col sm:flex-row gap-4 delay-600">
                             <Button 
                                 size="lg"
                                 onClick={() => handleNavigation('/login')}
@@ -147,6 +147,11 @@ export default function LandingPage() {
                             >
                                 Request a Demo – See Value Live
                             </Button>
+                        </div>
+                         <div className="mt-10 p-4 bg-accent/10 border-l-4 border-accent rounded-r-lg delay-800 animate-in fade-in duration-500">
+                            <p className="text-base md:text-lg italic font-medium text-accent-foreground/80">
+                                &quot;Because your business deserves systems that heal themselves.&quot;
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -354,6 +359,8 @@ function CheckCircleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
+
+    
 
     
 
